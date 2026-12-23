@@ -75,6 +75,14 @@ test('the joined totals are what the three records say', () => {
   assert.deepEqual(['PAULS-HOME', 'PENNY-LARCH', 'LITTLE-QUAY'].map((c) => sum('reviews_late', '2026-12', (x) => x.home_code === c)), Object.values(H).map((h) => h.one("SELECT count(*) n FROM v_care_reviews_due WHERE due_on < '2026-12-12'").n)); assert.equal(sum('reviews_late', '2026-12', (x) => x.home_code === 'PENNY-LARCH'), 6);
   const text = readFileSync(join(dir, 'penny', 'home_totals.csv'), 'utf8'); for (const h of Object.values(H)) for (const p of h.all('SELECT full_name n FROM people')) assert.ok(!text.includes(p.n), p.n);
 });
+test('falls and incidents are counted; safeguarding concerns and complaints are not there at all', () => {
+  const of = (k) => Object.fromEntries(H[k].C.totals(U(k, 'Imogen Hartley')).filter((t) => /^2026-1[12]$/.test(t.month)).map((t) => [`${t.month.slice(5)} ${t.measure}`, t.value]));
+  const seen = (k) => ['11 falls', '11 falls_hurt', '12 falls', '12 falls_hurt', '11 other_incidents', '12 other_incidents'].map((m) => of(k)[m]);
+  assert.deepEqual(seen('penny'), [2, 1, 1, 1, 0, 0], 'the safeguarding concern on 2 December does not show'); assert.deepEqual(seen('quay'), [1, 0, 0, 0, 1, 0]);
+  const added = ['falls', 'pressure_ulcers', 'other_incidents'].reduce((n, m) => n + of('paul')[`11 ${m}`] + of('paul')[`12 ${m}`], 0);
+  assert.equal(added, H.paul.one("SELECT count(*) n FROM incidents WHERE kind NOT IN ('safeguarding', 'complaint') AND outcome IS NOT 'error'").n); assert.ok(H.paul.one("SELECT count(*) n FROM incidents WHERE kind IN ('safeguarding', 'complaint')").n >= 3);
+  for (const h of Object.values(H)) assert.ok(!Object.keys(h.C.MEASURES).some((m) => /safeguard|complaint/.test(m)));
+});
 test('the two files of the smaller homes, as Paul wrote them, say the same', async () => {
   for (const k of ['penny', 'quay']) { await H[k].app.projector.idle(); H[k].app.projector.run({ full: true }); }
   const written = ['penny', 'quay'].map((k) => { const f = join(dir, `written-${k}.csv`); cpSync(join(H[k].ws, 'exports', 'group', 'home_totals.csv'), f); return f; });

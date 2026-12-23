@@ -32,6 +32,10 @@ export const MEASURES = {
   daily_notes: 'Daily notes written',
   reviews_done: 'Monthly reviews done',
   reviews_late: 'Reviews late today (latest month only)',
+  falls: 'Falls reported',
+  falls_hurt: 'Falls where someone was hurt',
+  pressure_ulcers: 'Pressure ulcers and skin damage reported',
+  other_incidents: 'Other incidents reported',
 };
 
 // One row for each month and measure, from the month the home was set up. Counts only, never a name or an id of a person.
@@ -43,6 +47,9 @@ export function totalsSql(now) {
   const count = (from) => `(SELECT count(*) FROM ${from})`;
   const ended = (x) => count(`stays s WHERE s.end_reason ${x} AND ${inMonth('s.to_at')}`);
   const admission = (x) => count(`work_items w WHERE w.pipeline = 'admissions' AND ${x}`);
+  // Reports made by mistake are left out. Safeguarding concerns and complaints are never counted here, not even as a zero:
+  // head office hears of them from the manager.
+  const incident = (x) => count(`incidents i WHERE i.outcome IS NOT 'error' AND ${inMonth('i.occurred_at')} AND ${x}`);
   const measure = {
     rooms: count(`assets a WHERE a.asset_kind = 'room' AND a.site_id = h.site_id AND a.created_at < m.z AND (a.archived_at IS NULL OR a.archived_at >= m.z)`),
     living_here: count('stays s WHERE s.from_at < m.z AND (s.to_at IS NULL OR s.to_at >= m.z)'),
@@ -56,6 +63,10 @@ export function totalsSql(now) {
     daily_notes: count(`care_entries e WHERE e.kind = 'daily_note' AND e.corrects IS NULL AND ${inMonth('e.occurred_at')}`),
     reviews_done: count(`checks k WHERE k.kind = 'care_review' AND ${inMonth('k.done_at')} AND NOT EXISTS (SELECT 1 FROM checks c WHERE c.corrects = k.id)`),
     reviews_late: `CASE WHEN m.latest THEN ${count(`v_care_reviews_due d WHERE d.due_on < '${now.slice(0, 10)}'`)} END`,
+    falls: incident("i.kind = 'fall'"),
+    falls_hurt: incident("i.kind = 'fall' AND i.harm IN ('minor', 'serious', 'death')"),
+    pressure_ulcers: incident("i.kind = 'pressure_ulcer'"),
+    other_incidents: incident("i.kind NOT IN ('fall', 'pressure_ulcer', 'safeguarding', 'complaint')"),
   };
   return `WITH RECURSIVE h AS (SELECT o.*, coalesce(o.opened_on, substr(o.created_at, 1, 10)) began FROM org_units o WHERE o.unit_kind = 'branch' AND o.closed_on IS NULL),
   months(d) AS (SELECT substr(created_at, 1, 7) || '-01' FROM h UNION ALL SELECT date(d, '+1 month') FROM months WHERE date(d, '+1 month') <= '${now}'),

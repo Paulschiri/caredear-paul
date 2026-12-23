@@ -99,6 +99,7 @@ test('who may open them, by page and by file', async () => {
     assert.deepEqual([x['Moved in'], x.Died, x.Left, x['Living here at the end']], ['moved_in', 'died', 'left', 'living_here'].map(total));
     const bedsNow = facts(g.C.fixedReport(u, 'beds')); assert.deepEqual([bedsNow['Beds in the home'], bedsNow.Occupied, bedsNow['Empty, kept for someone who is coming'], bedsNow['Empty and free']], [50, 47, 2, 1]);
     assert.equal(facts(g.C.fixedReport(u, 'care'))['Reviews and renewals late'], total('reviews_late'));
+    const hurt = facts(g.C.fixedReport(u, 'falls', { from: '2026-12-01', to: '2026-12-12' })); assert.deepEqual([hurt.Falls, hurt['Pressure ulcers and skin damage']], ['falls', 'pressure_ulcers'].map(total));
   } finally { await g.close(); }
 });
 

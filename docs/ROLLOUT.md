@@ -250,7 +250,7 @@ To see a group before you plan one, run `npm run group` in the `caredear-paul` f
 
 ## Step G2: Agree what head office needs to know
 
-Start with the twelve totals that each home already produces: rooms, people living there, days lived in, moves in, people who left, deaths, enquiries, two kinds of lost enquiry, notes written, reviews done and reviews late.
+Start with the sixteen totals that each home already produces: rooms, people living there, days lived in, moves in, people who left, deaths, enquiries, two kinds of lost enquiry, notes written, reviews done, reviews late, falls, falls where someone was hurt, pressure ulcers and other incidents. Safeguarding concerns and complaints are left out: head office hears of those from the manager.
 
 List what else head office asks homes for today. For each one, decide: is it in the totals, is it a report to ask for now and then, or can it stop?
 
@@ -274,7 +274,7 @@ Take one home all the way through part 1. Choose one with a steady manager, not 
 4. The manager says whether anyone could be recognised from it, ticks that they have checked it, and sends it. Or they decline, and say why.
 5. A sent report cannot be changed. If something was wrong, head office asks again.
 
-A good question asks for numbers: "How many falls were there in each unit in November, and how many led to an injury?" A poor one asks for people: "Who fell?"
+A good question asks for numbers: "How many falls happened between midnight and six in each unit in November?" A poor one asks for people: "Who fell?"
 
 If the company is legally entitled to see something, such as in a safeguarding case, that goes by the home's own procedure, not through this page.
 
@@ -298,10 +298,12 @@ It stops if a home is there twice or belongs to another company. It says which h
 | --- | --- |
 | How full the homes are | `living_here` ÷ `rooms`, or `bed_days` ÷ (`rooms` × days in the month) |
 | Enquiries that led to a move | `moved_in` ÷ `enquiries`, over at least three months |
+| Falls for every 1,000 days lived in | `falls` ÷ `bed_days` × 1,000, over at least three months. It counts all falls, visitors and staff too |
 | Whether reviews keep up | `reviews_done` ÷ `living_here`, and `reviews_late` |
 
 - Leave out rows where `whole_month` is 0 when you compare months.
 - **Small numbers can point to a person.** "One death at Elm Lodge in March" is about someone. Keep the file inside head office. In anything shared more widely, write "fewer than 5" or join several months.
+- **A home that reports more falls may simply report better.** Do not rank homes on incidents, or staff will stop reporting them.
 - These figures show where to ask a question. They do not show how good the care is.
 
 ## Step G7: Keep it running
@@ -326,7 +328,7 @@ It stops if a home is there twice or belongs to another company. It says which h
 | **A page for one region** | A regional manager has an account only in their own homes. In the joined file, filter on `region` |
 | **Sending the totals by itself** | A person sends the file |
 | **Incidents from before go-live** | Keep them in the old record. Finish open ones there |
-| **Falls, incidents and staffing in the totals** | Ask for a report |
+| **Staffing in the totals** | Ask for a report |
 | **Sign-in with Microsoft 365** | Not tried. Test it before anything else |
 | **Bringing in old notes, plans and agreements** | Keep the old record readable |
 

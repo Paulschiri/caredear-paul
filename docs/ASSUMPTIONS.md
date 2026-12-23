@@ -30,7 +30,7 @@ These are guesses about how a home works. A manager or nurse should confirm them
 1. **Each home has its own Paul,** and head office staff have an account in each.
 2. **Only the registered manager answers a report request.** A deputy cannot, not even in their absence. The owner has to name someone else first.
 3. The owner may also ask for reports, because in a small company the owner is head office.
-4. The twelve totals are a first guess at what head office needs. Months follow universal time, so a move within an hour of midnight at a month's end in summer may count in the month before.
+4. The sixteen totals are a first guess at what head office needs. Months follow universal time, so a move within an hour of midnight at a month's end in summer may count in the month before.
 5. Residents brought in from an earlier record have their first review due after 28 days.
 6. The six to ten weeks in the guide, and the hour for each resident's care plans, are guesses.
 
