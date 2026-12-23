@@ -108,7 +108,7 @@ These are guesses about how a home works. A manager or nurse should confirm them
 
 ## Not checked
 
-- **Linux and Mac.** Everything was run on Windows 11. Paul's own tests also pass on Linux. The care tests have not run there yet.
+- **Mac.** All tests pass on Windows and Linux, on GitHub's computers too. The guides were followed by hand on Windows 11 only.
 - Several people using it at once, for days. Speed was not measured under load.
 - Whether people with poor sight, or who use a screen reader, can use the pages.
 - Any of it with real care staff.

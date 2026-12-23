@@ -176,7 +176,7 @@ In Paul, except 0.1 and 0.7.
 
 **Exit test:** on a clean computer, someone who has not seen the project follows the README and completes the journey. Publishing needs the maintainer's approval.
 
-**Result:** prepared. 8.1 and 8.3 to 8.8 are done, though the GitHub tests can only run once the projects are there. 8.2 is built: Paul connects to eSignKit, tested against its real API code on one computer, not yet against the live service. `test/walkthrough` follows the [walk-through](WALKTHROUGH.md), and `test/signing` signs through the made-up service.
+**Result:** prepared. 8.1 and 8.3 to 8.8 are done. The tests pass on GitHub, on Windows and Linux. 8.2 is built: Paul connects to eSignKit, tested against its real API code on one computer, not yet against the live service. `test/walkthrough` follows the [walk-through](WALKTHROUGH.md), and `test/signing` signs through the made-up service.
 
 ## Phase 8b: Groups and roll-out (done 23 December 2026)
 
