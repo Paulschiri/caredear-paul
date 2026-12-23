@@ -33,7 +33,7 @@ roles:
 | `aiManager` | `{ title, holder(one, today) }`: AI use is by name. Only the person that `holder` finds in the record, as `{ user_id, org_unit_id }`, decides who may use it, on **Who may use AI**. No role has it, and with nobody named it is off for everyone |
 | `skills`, `context` | Skills and rules for the AI, written into the context pack |
 | `guards(kit)` | Checks that run before Paul's own functions, for rules this trade adds |
-| `notice` | One line shown at the top of every page |
+| `notice` | One line of small print at the foot of every page |
 | `domain(kit)` | The functions that change records. Screens and approved proposals both use them |
 | `screens(kit)` | `{ nav, home, get, post, clientPage, clientSection, workSection }`, with addresses under `/key`. A `get` page may return `{ csv: 'name.csv', head, rows }` instead of a page: Paul sends it as a file for Excel, with formulas made harmless |
 

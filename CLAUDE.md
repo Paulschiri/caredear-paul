@@ -18,7 +18,7 @@ Caredear Paul is Paul (`engine/`, a copy of the general CRM engine) plus a care 
 - Use only made-up residents, and example.com addresses. Never use real personal data in this repo.
 - Keep dependencies few; justify each new one.
 - Do not copy code from other products without a licence check. Signing is a plugin.
-- Do not claim the software is safe, compliant or ready for real residents before phase 9 is signed off.
+- Do not claim the software is safe, compliant or approved for care. No warning banners either: the small print says that whoever uses it assesses their own requirements and local regulations. Say plainly, in the guides, what does not come with it (backups, a security test, a safety case).
 
 ## Working in this repo
 

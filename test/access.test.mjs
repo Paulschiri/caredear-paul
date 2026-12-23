@@ -29,7 +29,7 @@ for (const role of ['owner', 'manager', 'deputy', 'nurse', 'senior', 'carer', 'a
     for (const p of EVERY()) seen.set(p, await b.open(p));
     const links = new Set([...seen.values()].filter((p) => p.status === 200).flatMap((p) => p.links).filter((l) => !seen.has(l) && !/^\/(static|signin)/.test(l)));
     for (const l of [...links].filter((x, i) => i % Math.ceil(links.size / 60) === 0)) { const p = await b.open(l); assert.equal(p.status, 200, `${role} is offered ${l} but gets ${p.status}`); }
-    for (const [p, x] of seen) if (x.status === 200 && !p.includes('/documents/')) assert.match(x.words, /Not for real residents yet/, `${p} has no warning`);
+    for (const [p, x] of seen) if (x.status === 200 && !p.includes('/documents/')) assert.match(x.words, /responsible for its safe use/, `${p} has no small print`);
   });
 }
 test('what each role can open is what the design says', () => {
@@ -82,5 +82,5 @@ test('typing an address with a form is refused as well', async () => {
 });
 
 test('everyone can read who is responsible for safe use, and every page says it is the home', async () => {
-  for (const r of ['carer', 'finance', 'manager']) { const b = await signIn(h.base, who[r]); const p = await b.open('/care/safety'); assert.match(p.words, /Paul's Home Care Ltd \(fictional\), which runs Paul's Home, is responsible for the safe use/, r); assert.match(p.words, /Fatima Iqbal/); assert.match(p.words, /Helen Marsh/); assert.match((await b.open('/care')).words, /The home that uses it is responsible/); }
+  for (const r of ['carer', 'finance', 'manager']) { const b = await signIn(h.base, who[r]); const p = await b.open('/care/safety'); assert.match(p.words, /Paul's Home Care Ltd \(fictional\), which runs Paul's Home, is responsible for the safe use/, r); assert.match(p.words, /Fatima Iqbal/); assert.match(p.words, /Helen Marsh/); assert.match((await b.open('/care')).words, /Whoever puts this software to use must carefully assess/); }
 });

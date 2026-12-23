@@ -2,10 +2,6 @@
 
 **Admissions and care management for care homes, on a record the home owns.** It runs on your own computer. Inside is Paul, a small general engine, with a care module on top.
 
-> **Not for real residents yet.** Backups and an outside security test are still to come. Use it with made-up people only.
->
-> **A home that puts it to use is responsible for its safe use,** including clinical safety. It comes as it is, without warranty and without a safety case. Read [who is responsible](docs/SAFETY.md) first.
-
 ![An admission: what is left to do before Hyacinth Campbell can move in](docs/pictures/admission.png)
 
 ## Try it
@@ -40,7 +36,7 @@ The first start builds **Paul's Home**, a made-up home with 47 residents and a m
 
 ## What it does not do
 
-Medicines, food and drink charts, alerts, staff rotas, billing, NHS connections, family access and working offline. It gives no clinical advice, sends nothing to the CQC or the council, and does not decide what must be reported to them. It has not been checked in full against the NHS data standard ([what we know](docs/DATA-STANDARD.md)).
+Medicines, food and drink charts, alerts, staff rotas, billing, NHS connections, family access and working offline. It makes no backups by itself, and has had no outside security test: a home [arranges both](docs/ROLLOUT.md#step-7-bring-in-the-residents). It gives no clinical advice, sends nothing to the CQC or the council, and does not decide what must be reported to them. It has not been checked in full against the NHS data standard ([what we know](docs/DATA-STANDARD.md)).
 
 ## How it works
 
@@ -81,5 +77,7 @@ Copyright © 2026 Global Digital Enterprise Limited and the authors ([details](C
 **The names** are not part of the licence. A version of your own needs a name of its own ([NAMES.md](NAMES.md)).
 
 To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md). For a security problem, [SECURITY.md](SECURITY.md).
+
+<sub>Whoever puts this software to use must carefully assess their own requirements and local regulations, and is responsible for its safe use, including clinical safety. It comes as it is, without warranty and without a safety case ([who is responsible](docs/SAFETY.md)).</sub>
 
 Named in memory of Paul, the founder's father, who died in 2026.

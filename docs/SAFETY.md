@@ -4,7 +4,7 @@
 
 Caredear Paul is open source code, published as it is and without warranty ([LICENSE](../LICENSE)). The people who publish it do not run it in any home, check how it is set up, or watch over it. They have not approved it for care, and **no safety case comes with it**. It gives no clinical advice.
 
-Do not use it with real residents until phase 9 of the [build plan](BUILD-PLAN.md) is done.
+Whoever puts it to use must carefully assess their own requirements and local regulations. Automatic backups and an outside security test do not come with it, so the home arranges both.
 
 ## What the home takes on
 
@@ -44,6 +44,6 @@ Paul's Home and its safety officer, Helen Marsh, are made up. **Nobody qualified
 | H5 | A review is missed | A reminder before it is due, and a list of late ones | Someone looks at the list each week |
 | H6 | The system is down on a shift | Handover sheets can be printed | Decide when to print them, and practise |
 | H7 | A copy of the file is read by someone who should not | Access by unit and role on screen | Folder permissions and disk encryption ([how](SETUP.md)) |
-| H8 | The record is lost | **Nothing yet.** Backups come in phase 9 | Do not use it for real |
+| H8 | The record is lost | **Nothing.** It makes no backups by itself | Back up every day, encrypted, to another place. Practise a restore |
 | H9 | Something is not reported to the CQC or the council in time | Asks the manager about each body, and lists what is undecided | Know the rules: **the list of who to ask about is not the law.** Tell them in the usual way. Paul sends nothing |
 | H10 | A safeguarding worry reaches the wrong person | Only managers and the owner can open it. The form says what to do if the worry is about a manager | Tell staff not to repeat it in the daily notes. Reading is not logged |

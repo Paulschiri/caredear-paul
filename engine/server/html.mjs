@@ -26,7 +26,7 @@ export function fmt(tz) {
 
 export const label = (s) => String(s ?? '').replace(/_/g, ' ');
 
-export function page({ title, user, csrf, nav = '', body, flash = null, problem = null, firm, more = [], notices = [], proposals = true }) { // more: links to modules' screens; notices: a module's standing warning, on every page
+export function page({ title, user, csrf, nav = '', body, flash = null, problem = null, firm, more = [], notices = [], proposals = true }) { // more: links to modules' screens; notices: a module's small print, at the foot of every page
   const links = [...(user?.general === false ? [...more, ['/tasks', 'Tasks']] : [['/', 'Today'], ['/diary', 'Diary'], ['/clients', 'Clients'], ['/pipeline', 'Work'], ['/tasks', 'Tasks'], ...more]), ...(user?.canWrite === false || !proposals ? [] : [['/proposals', 'Proposals']]), ...(user?.seesEveryone ? [['/files', 'Files'], ['/email', 'Email']] : []), ...(user?.manageUsers ? [['/admin/users', 'People']] : [])];
   return html`<!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -36,12 +36,11 @@ export function page({ title, user, csrf, nav = '', body, flash = null, problem 
 ${user ? html`<nav>${links.map(([h, l]) => html`<a href="${h}" ${nav === h ? raw('aria-current="page"') : ''}>${l}</a>`)}</nav>
 <form class="me" method="post" action="/signout"><input type="hidden" name="csrf" value="${csrf}"><span>${user.name} · ${user.role}</span><button class="link">Sign out</button></form>` : ''}
 </header>
-${notices.map((n) => html`<p class="notice">${n}</p>`)}
 <main>
 ${flash ? html`<p class="flash" role="status">${flash}</p>` : ''}
 ${problem ? html`<p class="problem" role="alert">${problem}</p>` : ''}
 ${body}
-</main></body></html>`;
+</main>${notices.map((n) => html`<footer class="notice">${n}</footer>`)}</body></html>`;
 }
 
 export const csrfField = (csrf) => html`<input type="hidden" name="csrf" value="${csrf}">`;

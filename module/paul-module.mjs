@@ -35,5 +35,5 @@ export default {
   domain: createCare,
   guards,
   screens,
-  notice: 'Test software. Not for real residents yet. The home that uses it is responsible for its safe use.',
+  notice: 'Whoever puts this software to use must carefully assess their own requirements and local regulations, and is responsible for its safe use.',
 };

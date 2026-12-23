@@ -256,7 +256,7 @@ A home gets one project, and Paul stays general. `npm run paul` checks that the 
 | CP9 | Two repos, with Paul pinned to a release | Changes always land in both together |
 | CP11 | Head office gets totals and answers, never residents' records or AI | The company needs a named route for safeguarding |
 | CP12 | Safeguarding concerns and complaints are for managers and the owner only, and never for AI | A home names a safeguarding lead who is not a manager |
-| CP10 | Made-up residents only until the safety work (phase 9) is done | — |
+| CP10 | The project itself uses made-up residents only. A home that puts it to use arranges its own backups, security test and safety case (changed 23 December) | — |
 
 ## Not in the first release
 

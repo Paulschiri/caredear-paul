@@ -25,10 +25,10 @@
 | **6** ✔ | CSV copies and handover | S | 4, 5 | The copies match the database and open properly in Excel |
 | **7** half | AI help | L | 4, 5 | All 12 answers right, all 11 unsafe requests refused |
 | **8** ready | Signing and first release on GitHub | M | 5, 6, 7 | A stranger can run it from a clean download |
-| **9** | Ready for real residents | L | 8 | Restore drill passed and safety file signed off |
+| **9** | Backups, security and records requests | L | 8 | Restore drill passed and safety file signed off |
 | **10** | Pilot in one home | — | 9 | The home decides on evidence |
 
-Size is relative effort: S small, M medium, L large. Phases 6 and 7 can run side by side. Real residents need phase 9.
+Size is relative effort: S small, M medium, L large. Phases 6 and 7 can run side by side. Until phase 9 is built, a home arranges what is in it for itself ([the list](ROLLOUT.md#step-7-bring-in-the-residents)).
 
 **Where it stands (22 December 2026).** Phases 0 to 6 are done. Phase 7 is built and passes every free test; the paid AI run has not been done. Phase 8 is prepared and not published. What was assumed is in [ASSUMPTIONS.md](ASSUMPTIONS.md).
 
@@ -168,7 +168,7 @@ In Paul, except 0.1 and 0.7.
 | 8.2 | One real signing adapter, using a test account |
 | 8.3 | One command to start the sample home |
 | 8.4 | README with screenshots, a short walk-through, and what is and is not built |
-| 8.5 | "Not for real residents yet" in the README and on every demo page |
+| 8.5 | Who is responsible for safe use, in the README and at the foot of every page |
 | 8.6 | Licence, security contact, contribution guide and a note on the name Paul |
 | 8.7 | Full check for passwords, private notes and personal data in files and history |
 | 8.8 | Automatic tests on GitHub, on Windows and Linux |
@@ -212,7 +212,7 @@ The idea: AI builds the report from made-up cases, and never reads the record. [
 | 8d.5 | A test of how often an AI assistant writes a correct report from the brief alone | Done (23 December 2026): 24 of 24 right, but only for clearly worded requests ([results](REPORTS.md#how-often-ai-gets-it-right)) |
 | 8d.6 | Reporting by itself, for a home that keeps its records elsewhere: sign-in, approvals, bringing files in | After a home has said it wants it |
 
-## Phase 9: Ready for real residents
+## Phase 9: Backups, security and records requests
 
 | # | Work | Who |
 | --- | --- | --- |
@@ -241,7 +241,7 @@ In likely order: fluid and food charts, alerts, medicines import, group view acr
 | Risk | What we do |
 | --- | --- |
 | Phase 0 grows into a rewrite of Paul | Build only what the care module needs, and prove it with the test module |
-| People use the demo with real residents | Warnings on screen, made-up data only, and phase 9 before any pilot |
+| A home puts residents' records in without backups or a security test | The roll-out guide lists what to have in place first, and the foot of every page says who is responsible |
 | AI invents a fact in a review | Source check in the server, and a nurse approves |
 | Shared phones and passwords | One account each, short sessions, and no shared logins |
 | Too much for a first release | If time is short, drop 8.2 (paper signing still works), then 4.6 |

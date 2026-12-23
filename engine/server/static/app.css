@@ -57,7 +57,7 @@ button.stage { background: none; color: inherit; padding: 0; }
 .card { display: block; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 0.45rem 0.6rem; margin-bottom: 0.45rem; text-decoration: none; color: var(--ink); }
 .card:hover { border-color: var(--accent); }
 .dev { border-style: dashed; }
-.notice { margin: 0; padding: 0.4rem 1.25rem; background: var(--warn-soft); color: var(--warn); font-weight: 600; text-align: center; }
+.notice { margin: 0; padding: 0.5rem 1.25rem 1.5rem; color: var(--muted); font-size: 0.8rem; text-align: center; }
 /* Large targets for work on a phone or tablet */
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.6rem; margin: 0.75rem 0; }
 .tile { display: block; min-height: 64px; padding: 0.75rem 0.9rem; background: var(--card); border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--ink); }

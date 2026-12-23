@@ -1,8 +1,6 @@
 # Rolling out Paul: a new home, and a new group
 
-> **Not for real residents yet.** Steps 1 to 6 can be done today with made-up people. **Do not start step 7** until phase 9 of the [build plan](BUILD-PLAN.md) is finished: backups, access requests, the home's safety case and an outside security test.
-
-This guide is for the person who leads the roll-out, with help from whoever looks after the home's computers. [SETUP.md](SETUP.md) has the technical detail, and [SAFETY.md](SAFETY.md) says who is responsible for what. This page is not legal advice.
+This guide is for the person who leads the roll-out, with help from whoever looks after the home's computers. [SETUP.md](SETUP.md) has the technical detail, and [SAFETY.md](SAFETY.md) says who is responsible for what. Each home must carefully assess its own requirements and local regulations. This page is not legal advice.
 
 - [Part 1: one new home](#part-1-one-new-home)
 - [Part 2: a group of homes](#part-2-a-group-of-homes)
@@ -156,7 +154,12 @@ Keep a list of who has done it. Delete the practice folder when the training is 
 
 ## Step 7: Bring in the residents
 
-> Stop here until phase 9 is done.
+Steps 1 to 6 use made-up people. Before a real resident's record goes in, have these in place. **None of them comes with the software:**
+
+- **Backups:** encrypted, every day, kept somewhere else, and restored once on another computer
+- **A security test** by someone outside the home
+- **The safety case and the data protection assessment** from step 2, signed
+- **A way to answer** when someone asks for a copy of their record, or for something to be erased
 
 1. Fill in `residents.csv` for the first unit from the current record. **Allergies cannot be left empty:** write "None known" only if someone has asked. Leave `do_not_resuscitate` empty unless someone has the signed form in front of them.
 2. Check it, take a backup, then bring them in:
@@ -322,7 +325,7 @@ It stops if a home is there twice or belongs to another company. It says which h
 
 | What | What to do meanwhile |
 | --- | --- |
-| **Automatic encrypted backups** | Phase 9. Do not use Paul for real without them |
+| **Automatic encrypted backups** | Arrange your own before step 7, and practise a restore |
 | **Several homes in one record** | The data model holds a company, regions and homes, but staff are not yet kept to their own home. Paul refuses to start with two homes in one record |
 | **Changing a home's region on screen** | The record can hold it, with dates. Someone who maintains the code has to do it |
 | **Moving a resident between two homes** | Discharge in one, admit in the other. Allergies, plans and contacts are typed again, and nothing compares the two records: have a second person check them |

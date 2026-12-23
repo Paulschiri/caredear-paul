@@ -1,7 +1,5 @@
 # Setting up a home
 
-> **Test software. Not for real residents yet.** This guide is for trying Caredear Paul with made-up people, and for reviewing how a real set-up would work. Backups, access requests, the home's clinical safety case and an outside security test come first (phase 9 of the [build plan](BUILD-PLAN.md)).
-
 To set up a home from start to finish, follow [ROLLOUT.md](ROLLOUT.md). This page is the detail behind it.
 
 ## Name who is responsible
@@ -102,7 +100,7 @@ npm run signing-check D:\Paul\elm-lodge
 
 **Nothing is emailed until the eSignKit account's owner approves it there.** Paul looks for answers every 15 minutes, checks that the signed PDF matches its fingerprint, and files it with the evidence.
 
-The agreement and the signer's name and email go to eSignKit, so the home needs a contract with it that covers personal data. Do not send a real person's agreement from this test version.
+The agreement and the signer's name and email go to eSignKit, so the home needs a contract with it that covers personal data. Try it with a made-up agreement first.
 
 - **To sign on paper only,** take the `plugins` line out of `server/config.yaml`.
 - **A home made before this** needs the line added: `plugins: { esign: { adapter: esignkit } }`
