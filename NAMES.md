@@ -13,6 +13,8 @@ Paul is named in memory of the founder's father, who died in 2026.
 
 ## Please ask first
 
+Write to [support@caredear.co.uk](mailto:support@caredear.co.uk).
+
 - To give a changed version to others under any of these names, or a name that looks or sounds like them. **Give it a name of your own,** and say that it is based on Caredear Paul. Fixing a fault for a care home you support is fine.
 - To use a name in the name of your company, product, service, web address or app.
 - To suggest that this project made, checked, approved or recommends your version or your service.

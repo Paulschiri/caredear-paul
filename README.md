@@ -76,7 +76,7 @@ Copyright © 2026 Global Digital Enterprise Limited ([details](COPYRIGHT)).
 
 **Free to use, change and share,** also for a care home that makes a profit, under AGPL-3.0-or-later ([LICENSE](LICENSE)). If you give a changed version to others, or let them use it over a network, you have to offer them its source code.
 
-**Paid licence and help.** A firm that wants to build this into a product without sharing its source code needs a different licence. Global Digital Enterprise Limited also offers paid help with setting it up and changing it, once it is written down who is responsible for what ([why](docs/SAFETY.md)). For either, open an issue with the title "Licence" or "Help". Anyone can read it, so leave out private details: the maintainer will answer with a private way to talk.
+**Paid licence and help.** A firm that wants to build this into a product without sharing its source code needs a different licence. Global Digital Enterprise Limited also offers paid help with setting it up and changing it, once it is written down who is responsible for what ([why](docs/SAFETY.md)). For either, write to [support@caredear.co.uk](mailto:support@caredear.co.uk). Never send anything about a real resident.
 
 **The names** are not part of the licence. A version of your own needs a name of its own ([NAMES.md](NAMES.md)).
 
