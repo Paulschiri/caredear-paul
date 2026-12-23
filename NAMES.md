@@ -19,7 +19,7 @@ Paul is named in memory of the founder's father, who died in 2026.
 
 ## Added terms
 
-These are added to the licence under its section 7, for the code whose copyright the maintainer holds:
+These are added to the licence under its section 7, for the code whose copyright Global Digital Enterprise Limited holds:
 
 1. **Notices stay (7b).** Keep the copyright and licence notices, and the line that says where the software came from.
 2. **Origin is told truthfully (7c).** Do not misrepresent where it came from. Mark a changed version as changed, in a way people will notice.

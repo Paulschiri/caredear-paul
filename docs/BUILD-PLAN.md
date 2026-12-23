@@ -254,6 +254,7 @@ In likely order: fluid and food charts, alerts, medicines import, group view acr
 | SQLite, not MySQL | Decided 22 Dec 2026 | SQLite |
 | Two repos, or care inside `paul` | Decided 22 Dec 2026 | Two repos |
 | Licence for both | Decided 23 Dec 2026, after comparing licences that ban resale | AGPL-3.0-or-later, with [rules for the names](../NAMES.md), [terms for contributors](../CONTRIBUTOR-TERMS.md) and paid licences on request |
+| Who holds the copyright | Decided 23 Dec 2026 | Global Digital Enterprise Limited |
 | Public names | Decided 23 Dec 2026 | `paul` and `caredear-paul` |
 | Signing service | Decided 23 Dec 2026 | eSignKit |
 | Who answers for clinical safety | Decided 23 Dec 2026 | The home that uses it, which names its own officer. The project publishes code and supplies no product |
