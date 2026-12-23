@@ -72,6 +72,12 @@ It checks that Paul is the version named in [paul.json](paul.json), then runs ev
 
 ## Licence and name
 
-AGPL-3.0-or-later: see [LICENSE](LICENSE). To help, see [CONTRIBUTING.md](CONTRIBUTING.md). For a security problem, [SECURITY.md](SECURITY.md).
+**Free to use, change and share,** also for a care home that makes a profit, under AGPL-3.0-or-later ([LICENSE](LICENSE)). If you give a changed version to others, or let them use it over a network, you have to offer them its source code.
+
+**Paid licence and help.** A firm that wants to build this into a product without sharing its source code needs a different licence. The maintainer also offers paid help with setting it up and changing it, once it is written down who is responsible for what ([why](docs/SAFETY.md)). For either, open an issue with the title "Licence" or "Help". Anyone can read it, so leave out private details: the maintainer will answer with a private way to talk.
+
+**The names** are not part of the licence. A version of your own needs a name of its own ([NAMES.md](NAMES.md)).
+
+To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md). For a security problem, [SECURITY.md](SECURITY.md).
 
 Named in memory of Paul, the founder's father, who died in 2026.

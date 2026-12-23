@@ -11,10 +11,10 @@ Thank you for looking. One person maintains this, so please open an issue before
 7. **Do not add** clinical advice, dosage, or the wording of licensed risk tools.
 8. **Write plainly.** A tired carer on a night shift has to understand it.
 
-Your contribution is accepted under the project's licence, AGPL-3.0-or-later. Send only work you have the right to give.
+**Your contribution comes under the [terms for contributors](CONTRIBUTOR-TERMS.md).** You keep your copyright. Everyone gets your work under AGPL-3.0-or-later, and the maintainer may also license it in other ways, paid ones included. Send only work you have the right to give.
 
 The project publishes code. It does not supply a care product: a home that uses it is responsible for its safe use ([why](docs/SAFETY.md)).
 
 ## The name
 
-Paul is named in memory of the founder's father, who died in 2026. The code is free to use and change under its licence. If you publish your own version, please give it another name, so that a care home can tell the two apart.
+Paul is named in memory of the founder's father, who died in 2026. The code is free to use, change and sell under its licence. The name is not: if you publish your own version, please give it another one, so that people can tell the two apart. [What you may do with the names](NAMES.md).

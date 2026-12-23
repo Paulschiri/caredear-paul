@@ -253,10 +253,10 @@ In likely order: fluid and food charts, alerts, medicines import, group view acr
 | --- | --- | --- |
 | SQLite, not MySQL | Decided 22 Dec 2026 | SQLite |
 | Two repos, or care inside `paul` | Decided 22 Dec 2026 | Two repos |
-| Licence for both | Decided 23 Dec 2026 | AGPL-3.0-or-later |
+| Licence for both | Decided 23 Dec 2026, after comparing licences that ban resale | AGPL-3.0-or-later, with [rules for the names](../NAMES.md), [terms for contributors](../CONTRIBUTOR-TERMS.md) and paid licences on request |
 | Public names | Decided 23 Dec 2026 | `paul` and `caredear-paul` |
 | Signing service | Decided 23 Dec 2026 | eSignKit |
 | Who answers for clinical safety | Decided 23 Dec 2026 | The home that uses it, which names its own officer. The project publishes code and supplies no product |
-| Who may use AI | Decided 23 Dec 2026 | Only the registered manager and people they allow by name |
+| Who may use AI | Decided 23 Dec 2026 | Whoever is responsible for IT decides what for. On records, only the registered manager and people they allow by name |
 | Homes in a group | Decided 23 Dec 2026 | Each has its own Paul. Head office asks the registered manager for reports and works from totals |
 | Whether anyone will supply it to a home, and so take on the maker's side of safety | Before a pilot | Take advice first |
