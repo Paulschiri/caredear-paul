@@ -11,8 +11,7 @@ import { fromPaul, ROOT } from '../tools/paul.mjs';
 const { openApp } = await fromPaul('server/app.mjs');
 export const NOW = Date.parse('2026-12-12T15:30:00Z');
 
-export async function sampleHome({ config = (x) => x, workers = false, workspace = true } = {}) {
-  const from = join(ROOT, 'samples', 'pauls-home');
+export async function sampleHome({ config = (x) => x, workers = false, workspace = true, from = join(ROOT, 'samples', 'pauls-home') } = {}) {
   if (!existsSync(join(from, 'server', 'crm.db'))) execFileSync(process.execPath, ['--no-warnings', join(ROOT, 'tools', 'sample-home', 'make.mjs')]);
   const root = mkdtempSync(join(tmpdir(), 'caredear-home-')); const dir = join(root, 'server'); mkdirSync(dir);
   cpSync(join(from, 'server', 'crm.db'), join(dir, 'crm.db'));

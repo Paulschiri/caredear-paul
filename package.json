@@ -15,6 +15,7 @@
     "home": "node --no-warnings tools/home.mjs",
     "group-totals": "node --no-warnings tools/group-totals.mjs",
     "start": "node tools/start.mjs",
+    "group": "node tools/start.mjs --group",
     "sample": "node tools/sample-home/make.mjs",
     "pictures": "node --no-warnings tools/screenshots.mjs --save",
     "ai-test": "node --no-warnings tools/ai-test/run.mjs"

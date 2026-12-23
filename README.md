@@ -58,7 +58,7 @@ It works fully without AI, and AI is off in a new home. If a home turns it on, o
 - [Rolling out](docs/ROLLOUT.md): step by step, for a new home and for a group of homes
 - [Setting up a home](docs/SETUP.md): folders, permissions, encryption, online signing, AI
 - [Clinical safety](docs/SAFETY.md): what the home is responsible for, with made-up examples
-- [Paul's Home](samples/README.md): the made-up people and their stories
+- [The sample homes](samples/README.md): Paul's Home, and a made-up group of three (`npm run group`)
 
 ## Check it
 

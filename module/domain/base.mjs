@@ -2,6 +2,8 @@
 // What every part of the care domain shares: finding a resident with the two access questions asked (this resident?
 // this kind of information?), times, rooms and unit access.
 
+import { registeredManager } from './group.mjs';
+
 export const iso = (ms) => new Date(ms).toISOString();
 export const DAY = 86_400_000;
 export const OPEN = ['resident', 'in_hospital'];
@@ -94,10 +96,12 @@ export function createBase(kit) {
     assisted_by: user.assistedBy ?? null, corrects: f.corrects ?? null, correction_reason: f.reason ?? null,
   }).id;
 
-  // A task for someone in a role, on the client. Says that something is to be done, never the clinical reason.
+  // A task for someone in a role, on the client. Says that something is to be done, never the clinical reason. What is for a
+  // manager goes to the registered manager, not to whichever deputy comes first; so does a nurse's task in a home with no nurse.
   const taskFor = (tx, clientId, role, title, days = 2) => {
-    const who = one("SELECT u.id FROM users u JOIN v_user_clients v ON v.user_id = u.id AND v.client_id = ? WHERE u.role = ? AND u.status = 'active' ORDER BY u.created_at, u.id LIMIT 1", clientId, role)
-      ?? one("SELECT id FROM users WHERE role IN ('manager', 'owner') AND status = 'active' ORDER BY role = 'owner', created_at, id LIMIT 1");
+    const boss = () => one("SELECT id FROM users WHERE id = ? AND status = 'active'", registeredManager(one)?.user_id ?? null);
+    const who = (role === 'manager' ? boss() : null) ?? one("SELECT u.id FROM users u JOIN v_user_clients v ON v.user_id = u.id AND v.client_id = ? WHERE u.role = ? AND u.status = 'active' ORDER BY u.created_at, u.id LIMIT 1", clientId, role)
+      ?? boss() ?? one("SELECT id FROM users WHERE role IN ('manager', 'owner') AND status = 'active' ORDER BY role = 'owner', created_at, id LIMIT 1");
     return tx.insert('tasks', { id: newId('tsk'), client_id: clientId, title, due_at: iso(tx.ms + days * DAY), assigned_to: who?.id ?? null }).id;
   };
 

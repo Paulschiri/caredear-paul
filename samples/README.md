@@ -1,4 +1,4 @@
-# Sample home
+# Sample homes
 
 ## Paul's Home
 
@@ -16,7 +16,7 @@ Open it with `npm start`.
 | --- | --- |
 | Units | Oak: residential, rooms 1–18. Willow: nursing, rooms 19–38. Rowan: dementia, rooms 39–50 |
 | Residents | 47: 46 in the home and 1 in hospital. One died on 2 December. Rooms 24, 33 and 45 are empty |
-| Staff | 58 accounts, two of them agency nurses whose access ends on 31 December. One leaver |
+| Staff | 59 accounts, two of them agency nurses whose access ends on 31 December. One leaver |
 | Dates | Paper records keyed in on 13 November 2026, first day on Paul 14 November, "now" is 12 December at 15:30 |
 | Record | About 2,700 daily notes, 550 care plan versions, 290 assessments, 220 checks, 18 incidents, 9 admissions |
 
@@ -58,6 +58,35 @@ The first day is an import and writes its rows directly. Everything after it goe
 ### What is left out
 
 Drink, meal, turning and medicine charts are not built yet. Staff write what matters about them in the daily note, which is what a home would do until then.
+
+## Three homes of one company
+
+```powershell
+npm run group
+```
+
+This opens Paul's Home and two smaller homes side by side, each with its own Paul and its own record. The first time takes about 15 seconds. Changes you make stay until you add `-- --fresh`.
+
+| Home | Region | Address | Manager | Living there |
+| --- | --- | --- | --- | --- |
+| Paul's Home | North | <http://pauls-home.localhost:8101> | Fatima Iqbal | 47, in 50 rooms |
+| Penny Larch House | North | <http://penny-larch.localhost:8102> | Tobias Renwick | 18, in 20 rooms |
+| Little Quay House | South | <http://little-quay.localhost:8103> | Delphine Oakes | 9, in 12 rooms |
+
+Imogen Hartley is head office in all three. Rowena Sharpe looks after North and Callum Frayne after South, with an account only in the homes of their region. The joined monthly totals are in `samples/head-office/all-homes.csv`. They are joined at each start, so later changes show the next time.
+
+The two smaller homes are set up from the lists in `tools/sample-group`, with the same tool a real home uses, and then lived in for a few weeks through the functions behind the screens.
+
+| Look for | Where |
+| --- | --- |
+| Late reviews: six of them, and a question from the regional manager | Penny Larch House |
+| Three falls before six in the morning | Percival Stoat, Penny Larch House |
+| A DoLS application the council refused | Clarence Obi, Penny Larch House |
+| Money missing from a drawer, a safeguarding concern | Hilda Crosswell, Penny Larch House |
+| A medicine error nobody has decided about for 17 days | Desmond Achebe, Little Quay House |
+| A question head office was refused, and why | Falls in November, Little Quay House |
+| A home with no nurses, where the manager and deputy approve plans | Little Quay House |
+| Someone who moved from one home to the other on 4 December | Cerys Hallam, in both |
 
 ## Testing an AI assistant
 

@@ -1,0 +1,7 @@
+# The second made-up home of the group: 20 beds, in the same region as Paul's Home. Everything here is made up.
+home: { name: "Penny Larch House", code: PENNY-LARCH, address: "12 Sample Hill", town: Testbury, postcode: "TB5 0AA", cqc_location: "1-0000000002" }
+company: { name: "Paul's Home Care Ltd (fictional)", code: PAULS-CARE }
+region: { name: "North", code: TEST-NORTH }
+registered_manager: tobias.renwick@example.com
+safety_officer: { name: "Helen Marsh", title: "registered nurse" }
+sign_off: ["marged.selwyn@example.com"]

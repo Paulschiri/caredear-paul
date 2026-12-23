@@ -1,0 +1,7 @@
+# The third made-up home of the group: 12 beds, in another region. It has no nurses, so the manager and the deputy approve plans. Everything here is made up.
+home: { name: "Little Quay House", code: LITTLE-QUAY, address: "3 Sample Wharf", town: Samplemouth, postcode: "TB9 0AA", cqc_location: "1-0000000003" }
+company: { name: "Paul's Home Care Ltd (fictional)", code: PAULS-CARE }
+region: { name: "South", code: TEST-SOUTH }
+registered_manager: delphine.oakes@example.com
+safety_officer: { name: "Idris Penhallow", title: "registered nurse" }
+sign_off: ["delphine.oakes@example.com", "ieuan.prosser@example.com"]

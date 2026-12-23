@@ -35,7 +35,7 @@ export const MEASURES = {
 };
 
 // One row for each month and measure, from the month the home was set up. Counts only, never a name or an id of a person.
-// A late entry changes a past month, so head office takes the whole file each time. Months follow UTC.
+// The region is the one on the month's last day. A late entry changes a past month, so head office takes the whole file each time. Months follow UTC.
 export function totalsSql(now) {
   // Paul prepares the query once with no time, to see that it works.
   if (now && !/^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(now)) throw new Error('a time is needed');
@@ -61,7 +61,7 @@ export function totalsSql(now) {
   months(d) AS (SELECT substr(created_at, 1, 7) || '-01' FROM h UNION ALL SELECT date(d, '+1 month') FROM months WHERE date(d, '+1 month') <= '${now}'),
   m AS (SELECT substr(d, 1, 7) month, d || 'T00:00:00.000Z' a, min(date(d, '+1 month') || 'T00:00:00.000Z', '${now}') z, date(d, '+1 month') > '${now}' latest, d < substr((SELECT created_at FROM h), 1, 10) began_late FROM months),
   up AS (SELECT p.org_unit_id, p.parent_id, p.from_date, p.to_date, o.name, o.unit_kind FROM org_unit_parents p JOIN org_units o ON o.id = p.parent_id)
-SELECT h.code home_code, h.name home, (SELECT up.name FROM up WHERE up.org_unit_id = h.id AND up.unit_kind = 'region' AND up.from_date < m.z AND coalesce(up.to_date, '9999') >= substr(m.z, 1, 10) ORDER BY up.from_date DESC LIMIT 1) region,
+SELECT h.code home_code, h.name home, (SELECT up.name FROM up WHERE up.org_unit_id = h.id AND up.unit_kind = 'region' AND up.from_date <= date(m.z, '-1 second') AND coalesce(up.to_date, '9999') >= date(m.z, '-1 second') ORDER BY up.from_date DESC LIMIT 1) region,
   (SELECT name FROM org_units WHERE unit_kind = 'provider') company, m.month, x.key measure, x.value, CASE WHEN m.latest OR m.began_late THEN 0 ELSE 1 END whole_month
 FROM h, m, json_each(json_object(${Object.entries(measure).map(([k, sql]) => `'${k}', ${sql}`).join(', ')})) x WHERE x.value IS NOT NULL ORDER BY m.month, x.id`;
 }

@@ -1,4 +1,4 @@
-# Generated sample homes: rebuild with node tools/sample-home/make.mjs
+# Generated sample homes: rebuild with npm run sample, or npm run group -- --fresh
 samples/*/
 samples/*.answers.md
 node_modules/

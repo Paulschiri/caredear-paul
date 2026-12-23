@@ -236,7 +236,9 @@ Example Care Group Ltd               the company
 | See monthly totals for each home | See who the numbers are about |
 | Join the totals of all homes | Change anything in a home's record |
 
-A region's name is held with dates. If a home moves to another region, last year's figures stay with the old one.
+A region's name is held with dates. If a home moves to another region, last year's figures stay with the old one. A month belongs to the region the home was in on its last day.
+
+To see a group before you plan one, run `npm run group` in the `caredear-paul` folder. It opens three made-up homes in two regions, each with its own Paul. [What to look for](../samples/README.md#three-homes-of-one-company).
 
 ## Step G1: Agree how the group will work
 
@@ -259,7 +261,7 @@ Take one home all the way through part 1. Choose one with a steady manager, not 
 ## Step G4: Then one home at a time
 
 1. Copy the first home's `home.yaml`. Keep the company and region lines, and change the home.
-2. Give each home its own computer or its own separate server account, its own folder and its own backups.
+2. Give each home its own computer or its own separate server account, its own folder and its own backups. Give it its own web address too. If two homes share one address with different port numbers, signing in to one signs you out of the other.
 3. Let the first home's manager and one of its nurses help train the next.
 4. Leave at least four weeks between homes. The person who leads the roll-out cannot be in two buildings.
 5. Update all homes to the same version within a fortnight of each other, one home first.
@@ -319,11 +321,13 @@ It stops if a home is there twice or belongs to another company. It says which h
 | **Automatic encrypted backups** | Phase 9. Do not use Paul for real without them |
 | **Several homes in one record** | The data model holds a company, regions and homes, but staff are not yet kept to their own home. Paul refuses to start with two homes in one record |
 | **Changing a home's region on screen** | The record can hold it, with dates. Someone who maintains the code has to do it |
-| **Moving a resident between two homes** | Discharge in one, admit in the other |
+| **Moving a resident between two homes** | Discharge in one, admit in the other. Allergies, plans and contacts are typed again, and nothing compares the two records: have a second person check them |
+| **One page for the whole group** | Head office signs in to each home in turn. The joined file shows all homes side by side |
+| **A page for one region** | A regional manager has an account only in their own homes. In the joined file, filter on `region` |
 | **Sending the totals by itself** | A person sends the file |
 | **Incidents from before go-live** | Keep them in the old record. Finish open ones there |
 | **Falls, incidents and staffing in the totals** | Ask for a report |
 | **Sign-in with Microsoft 365** | Not tried. Test it before anything else |
 | **Bringing in old notes, plans and agreements** | Keep the old record readable |
 
-Nobody has yet followed this guide in a real home. The commands that check the lists, make a home, change its people and bring in residents are run on a made-up home by an automatic test ([setup.test.mjs](../test/setup.test.mjs)), and the practice home in step 6 was tried by hand. Real sign-in, HTTPS, folder permissions and starting with the computer have not been tried as part of this guide.
+Nobody has yet followed this guide in a real home, or a real group. A made-up group of three homes is tested automatically ([three-homes.test.mjs](../test/three-homes.test.mjs)): asking for reports, joining the totals, keeping the homes apart and changing a region. The commands that check the lists, make a home, change its people and bring in residents are run on a made-up home by an automatic test ([setup.test.mjs](../test/setup.test.mjs)), and the practice home in step 6 was tried by hand. Real sign-in, HTTPS, folder permissions and starting with the computer have not been tried as part of this guide.
