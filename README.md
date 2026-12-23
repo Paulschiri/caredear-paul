@@ -1,6 +1,6 @@
 # Caredear Paul
 
-**Admissions and care management for care homes, on a record the home owns.** It adds a care module to [Paul](https://github.com/Paulschiri/paul), a lightweight CRM that runs on your own computer.
+**Admissions and care management for care homes, on a record the home owns.** It runs on your own computer. Inside is Paul, a small general engine, with a care module on top.
 
 > **Not for real residents yet.** Backups and an outside security test are still to come. Use it with made-up people only.
 >
@@ -13,7 +13,6 @@
 You need [Node.js 22](https://nodejs.org) and Git. There is nothing else to install.
 
 ```sh
-git clone https://github.com/Paulschiri/paul
 git clone https://github.com/Paulschiri/caredear-paul
 cd caredear-paul
 npm start
@@ -68,11 +67,11 @@ It works fully without AI, and AI is off in a new home. It takes two people to t
 npm run check
 ```
 
-It checks that Paul is the version named in [paul.json](paul.json), then runs every test. They use no AI and no internet.
+It checks that the [engine](engine/README.md) is as it came, then runs every test. They use no AI and no internet.
 
 ## Licence and name
 
-Copyright © 2026 Global Digital Enterprise Limited ([details](COPYRIGHT)).
+Copyright © 2026 Global Digital Enterprise Limited and the authors ([details](COPYRIGHT)).
 
 **Free to use, change and share,** also for a care home that makes a profit, under AGPL-3.0-or-later ([LICENSE](LICENSE)). If you give a changed version to others, or let them use it over a network, you have to offer them its source code.
 

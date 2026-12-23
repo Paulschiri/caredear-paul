@@ -23,7 +23,7 @@ const doc = `# Care data
 
 Generated from \`module/model.mjs\` and \`module/packs/care.json\` by \`npm run schema\`. Do not edit by hand.
 
-These are the ${model.ENTITIES.length} tables that care adds to Paul's own. Client, Person, Asset, Check, WorkItem and the rest are in the \`paul\` repo's \`docs/DATA-MODEL.md\`.
+These are the ${model.ENTITIES.length} tables that care adds to Paul's own. Client, Person, Asset, Check, WorkItem and the rest are in [the engine's data](../engine/docs/DATA-MODEL.md).
 
 ${er}
 

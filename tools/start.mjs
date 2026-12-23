@@ -17,7 +17,7 @@ const args = process.argv.slice(2);
 const has = (k) => args.includes(`--${k}`) || process.env[`npm_config_${k}`] === 'true';
 if (Number(process.versions.node.split('.')[0]) < 22) { console.error(`Paul needs Node.js 22 or newer. This is ${process.version}. Get it from https://nodejs.org`); process.exit(1); }
 const state = paulState();
-if (!state.commit && !state.noGit) { console.error(state.problem); process.exit(1); }
+if (state.missing) { console.error(state.problem); process.exit(1); }
 if (state.problem) console.warn(`Note: ${state.problem} Trying it anyway.`);
 
 const group = args.includes('--group');

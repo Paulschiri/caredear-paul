@@ -1,37 +1,48 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Finds Paul and checks it is the exact version this module is built on (paul.json).
-//   node tools/paul.mjs          say which Paul is used, and fail if it is not the pinned one
-//   node tools/paul.mjs --pin    pin the Paul that is there now (after all checks pass against it)
-// PAUL_DIR names another folder. PAUL_ANY=1 lets a developer work against a Paul that is not pinned.
+// Paul, the general engine, is in engine/: an exact copy of the parts of it that a care home needs. Do not change it here.
+// engine/engine.json has each file's fingerprint, so a changed or missing file is noticed.
+//   node tools/paul.mjs                  say which Paul this is, and fail if the copy is not as it came
+//   node tools/paul.mjs --copy <folder>  for the maintainer: take a new copy from Paul's own project (default ../paul)
+// PAUL_DIR names another folder, to try a Paul that has not been copied yet.
 
+import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const PIN = join(ROOT, 'paul.json');
-export const PAUL = resolve(ROOT, process.env.PAUL_DIR ?? '../paul');
+const ENGINE = join(ROOT, 'engine'); const LIST = join(ENGINE, 'engine.json');
+export const PAUL = resolve(ROOT, process.env.PAUL_DIR ?? 'engine');
 export const fromPaul = (path) => import(pathToFileURL(join(PAUL, path)).href);
 
+// What is copied: the program, and the few parts of its tests that ours use. Not its own documents, samples or trades.
+const WANTED = [/^core\/[^/]+$/, /^server\/(?!test\/)/, /^server\/test\/helpers\.mjs$/, /^workers\/[^/]+$/, /^modules\/index\.mjs$/, /^modules\/test\/fixture\//, /^packs\/engine\.mjs$/,
+  /^schema\/(build\.mjs|model\.mjs|schema\.sql|migrations\/.+)$/, /^tools\/(pack|fakesign)\//, /^tools\/verify\.mjs$/, /^docs\/(MODULES|DATA-MODEL)\.md$/];
+const print = (s) => createHash('sha256').update(s.replaceAll('\r\n', '\n')).digest('hex');
+const filesIn = (dir, at = '') => readdirSync(join(dir, at), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? filesIn(dir, `${at}${e.name}/`) : [`${at}${e.name}`]));
+
 export function paulState() {
-  if (!existsSync(join(PAUL, 'modules', 'index.mjs'))) return { problem: `No Paul with modules at ${PAUL}. Put the paul repo beside this one, or set PAUL_DIR.` };
-  if (!existsSync(join(PAUL, '.git'))) return { noGit: true, problem: 'Paul was not fetched with git, so its version cannot be checked.' };
-  const git = (...a) => execFileSync('git', ['-C', PAUL, ...a], { encoding: 'utf8' }).trim();
-  const pin = existsSync(PIN) ? JSON.parse(readFileSync(PIN, 'utf8')) : {};
-  const commit = git('rev-parse', 'HEAD');
-  const changed = git('status', '--porcelain', '--untracked-files=no') !== '';
-  const problem = commit !== pin.commit ? `Paul is at ${commit.slice(0, 8)}, but this module was built on ${String(pin.commit).slice(0, 8)}. To get that one: git -C "${PAUL}" checkout ${pin.commit}` : changed ? 'Paul has changes that are not committed.' : null;
-  return { commit, changed, pin, problem };
+  if (!existsSync(join(PAUL, 'modules', 'index.mjs'))) return { missing: true, problem: `There is no Paul in ${PAUL}. Fetch this project again.` };
+  if (PAUL !== resolve(ENGINE)) return { other: true, problem: `This uses the Paul in ${PAUL}, not the copy in engine/.` };
+  const { version, files } = JSON.parse(readFileSync(LIST, 'utf8')); const there = filesIn(ENGINE).filter((f) => !['engine.json', 'README.md'].includes(f));
+  const wrong = [...Object.keys(files).filter((f) => !there.includes(f) || print(readFileSync(join(ENGINE, f), 'utf8')) !== files[f]), ...there.filter((f) => !Object.hasOwn(files, f))];
+  return { version, wrong, problem: wrong.length ? `These files in engine/ are not as they came: ${wrong.slice(0, 5).join(', ')}${wrong.length > 5 ? ` and ${wrong.length - 5} more` : ''}.` : null };
+}
+
+async function copy(from) {
+  const git = (...a) => execFileSync('git', ['-C', from, ...a], { encoding: 'utf8', maxBuffer: 50_000_000 });
+  if (git('status', '--porcelain').trim()) { console.error('Paul has changes that are not committed: commit them first.'); process.exit(1); }
+  const list = git('ls-files').split('\n').filter((f) => WANTED.some((w) => w.test(f))); const files = {};
+  for (const d of readdirSync(ENGINE, { withFileTypes: true })) if (d.isDirectory()) rmSync(join(ENGINE, d.name), { recursive: true });
+  for (const f of list) { const s = git('show', `HEAD:${f}`); mkdirSync(dirname(join(ENGINE, f)), { recursive: true }); writeFileSync(join(ENGINE, f), s); files[f] = print(s); }
+  const { VERSION } = await import(pathToFileURL(join(from, 'tools/pack/skills.mjs')).href);
+  writeFileSync(LIST, `${JSON.stringify({ version: VERSION, commit: git('rev-parse', 'HEAD').trim(), files }, null, 1)}\n`);
+  console.log(`Copied Paul ${VERSION}: ${list.length} files. Now rebuild the samples and run the checks.`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const s = paulState();
-  if (process.argv.includes('--pin')) {
-    if (!s.commit || s.changed) { console.error(s.changed ? 'Paul has changes that are not committed: commit them first.' : s.problem); process.exit(1); }
-    const { VERSION } = await fromPaul('tools/docs/content.mjs');
-    writeFileSync(PIN, `${JSON.stringify({ version: VERSION, commit: s.commit }, null, 2)}\n`);
-    console.log(`Pinned Paul ${VERSION} at ${s.commit}`);
-  } else if (s.problem && process.env.PAUL_ANY !== '1') { console.error(`${s.problem}\nCheck out the pinned one, run "npm run pin" once the checks pass, or set PAUL_ANY=1.`); process.exit(1); }
-  else console.log(s.problem ? `Not the pinned Paul: ${s.problem}` : `Paul ${s.pin.version} at ${s.commit.slice(0, 8)}`);
+  const at = process.argv.indexOf('--copy');
+  if (at > 0) await copy(resolve(ROOT, process.argv[at + 1] ?? '../paul'));
+  else { const s = paulState(); if (s.problem && !s.other) { console.error(s.problem); process.exit(1); } console.log(s.problem ?? `Paul ${s.version}, as it came`); }
 }

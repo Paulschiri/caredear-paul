@@ -3,7 +3,7 @@
 Thank you for looking. One person maintains this, so please open an issue before writing anything large. People who work in care are especially welcome: telling us that a screen would not work on a real shift is worth more than code.
 
 1. **Set up** as in the [README](README.md), then run `npm run check`.
-2. **Read** [CLAUDE.md](CLAUDE.md) and [docs/CARE-DESIGN.md](docs/CARE-DESIGN.md). Anything every kind of business could use belongs in `paul`.
+2. **Read** [CLAUDE.md](CLAUDE.md) and [docs/CARE-DESIGN.md](docs/CARE-DESIGN.md). The care part is `module/`. `engine/` is a copy of Paul, the general engine: open an issue for that, because a change made here would be lost.
 3. **Made-up people only:** example.com addresses, NHS numbers in the 999 test range, and Ofcom's drama phone numbers. Never real personal data, in code, tests, issues or pictures.
 4. **No new dependencies** without a written reason. There are none today.
 5. **Add a test** for each change.

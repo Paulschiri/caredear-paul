@@ -8,7 +8,8 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "paul": "node tools/paul.mjs",
-    "pin": "node tools/paul.mjs --pin",
+    "engine": "node tools/paul.mjs --copy",
+    "verify": "node --no-warnings engine/tools/verify.mjs",
     "schema": "node --no-warnings tools/schema.mjs",
     "test": "node --no-warnings --test test/*.test.mjs",
     "check": "npm run paul && node --no-warnings tools/schema.mjs --check && npm test",

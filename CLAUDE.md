@@ -1,12 +1,12 @@
 # Caredear Paul: developer notes
 
-Caredear Paul is Paul (`../paul`, the general CRM engine) plus a care module. Read docs/CARE-DESIGN.md and docs/BUILD-PLAN.md before changing anything. They replace the v0.2 folder design: where older documents disagree, CARE-DESIGN.md is right.
+Caredear Paul is Paul (`engine/`, a copy of the general CRM engine) plus a care module. Read docs/CARE-DESIGN.md and docs/BUILD-PLAN.md before changing anything. They replace the v0.2 folder design: where older documents disagree, CARE-DESIGN.md is right.
 
 ## Rules
 
 - SQLite is the record, written only by the Paul server through its one write path. CSV and markdown are generated copies.
 - Reuse Paul's tables, screens and workers first. Add a care table only where the rules differ, and say why in the design.
-- Anything useful to every kind of firm goes into `paul`, not here.
+- Anything useful to every kind of firm belongs in Paul. Never edit `engine/`: it is a copy, and a check fails if it changes.
 - Care entries, assessments and care plan versions are append-only. Correct with a new row.
 - AI drafts through proposals; a person approves. AI never writes to the record.
 - AI is off by default and by name: only the registered manager and people they allow. No role brings it, no page may need it, and the README keeps it low-key.
@@ -22,8 +22,8 @@ Caredear Paul is Paul (`../paul`, the general CRM engine) plus a care module. Re
 
 ## Working in this repo
 
-- docs/BUILD-PLAN.md says which phases are done, and docs/ASSUMPTIONS.md what was assumed. The care module is `module/`: plain JavaScript (`.mjs`) on Node 22, no dependencies, written to Paul's `docs/MODULES.md`.
-- `paul.json` pins the exact Paul this module is built on. `npm run check` fails against any other. After changing Paul, commit it there, run the checks with `PAUL_ANY=1`, then `npm run pin`.
+- docs/BUILD-PLAN.md says which phases are done, and docs/ASSUMPTIONS.md what was assumed. The care module is `module/`: plain JavaScript (`.mjs`) on Node 22, no dependencies, written to `engine/docs/MODULES.md`.
+- `engine/engine.json` names the Paul that was copied. The maintainer changes Paul in its own project, commits it there, then runs `npm run engine`, `npm run sample` and `npm run check` here.
 - `npm run check` says whether the generated files are current, then runs the tests: the roles, and one resident from enquiry to review on the real tables. `npm run schema` regenerates the SQL and docs/CARE-DATA.md after a change to `module/model.mjs`.
 - `npm run sample` rebuilds Paul's Home in `samples/pauls-home/` through the module's own functions. Stop `npm start` first. Rebuild it after any change to the model, the domain or Paul's schema: the tests use a copy of it.
 - `npm run pictures` checks every kind of page at phone width and retakes the README pictures.

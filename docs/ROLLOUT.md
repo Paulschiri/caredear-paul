@@ -61,16 +61,15 @@ One always-on computer is enough for a home: a small office PC, or a server in t
 
 1. Give Paul an account of its own on it. Turn on disk encryption ([how](SETUP.md#encrypt-the-disk)). Keep the recovery key somewhere else.
 2. Install [Node.js 22](https://nodejs.org) and Git.
-3. Fetch both projects, side by side:
+3. Fetch the project:
 
 ```sh
-git clone https://github.com/Paulschiri/paul
 git clone https://github.com/Paulschiri/caredear-paul
 cd caredear-paul
 npm run paul
 ```
 
-The last line says whether it is the Paul this version was tested with. If not, it prints the command that fetches the right one.
+The last line checks that the engine inside is complete and unchanged.
 
 4. See it working with the made-up home first: `npm start`, then the [fifteen-minute walk-through](WALKTHROUGH.md).
 5. Plan how tablets and phones will reach it. Paul itself listens on this computer only. **Others must reach it over HTTPS,** through a web server such as Caddy or IIS that holds the certificate. Do not open Paul's own port to the network.
@@ -113,7 +112,7 @@ node --no-warnings tools/home.mjs new D:\Paul\lists D:\Paul\elm-lodge
 4. Start Paul:
 
 ```sh
-node --no-warnings ../paul/server/main.mjs D:\Paul\elm-lodge\server --port 8080
+node --no-warnings engine/server/main.mjs D:\Paul\elm-lodge\server --port 8080
 ```
 
 5. The registered manager signs in first. Until they have, managers see a warning on the first page.
@@ -136,7 +135,7 @@ Never practise on the real home's record. Make a second one, only for practice:
 ```sh
 node --no-warnings tools/home.mjs new tools/new-home D:\Paul\practice --practice
 node --no-warnings tools/home.mjs residents tools/new-home D:\Paul\practice
-node --no-warnings ../paul/server/main.mjs D:\Paul\practice\server --port 8091 --dev-sign-in
+node --no-warnings engine/server/main.mjs D:\Paul\practice\server --port 8091 --dev-sign-in
 ```
 
 Open <http://localhost:8091> on the same computer and pick who to be. There are no passwords in practice, so it works on that computer only.
@@ -210,7 +209,7 @@ Choose a quiet weekday morning, with the roll-out lead in the building. Not a Fr
 | 8th to 14th of each month | **Beds for the monthly national return**: copy the figures into Capacity Tracker, and add what Paul does not hold |
 | Start of each month | **Deaths and moves** for the month before. Check that the CQC was told of each death that has to be notified |
 | Four weeks | Did it do what step 1 asked for? Carry on, change something, or go back |
-| Every month | Restore a backup. Run `npm run verify D:\Paul\elm-lodge\server` in the `paul` folder, to check that nobody has changed the record behind Paul's back |
+| Every month | Restore a backup. Run `npm run verify D:\Paul\elm-lodge\server` to check that nobody has changed the record behind Paul's back |
 | Every new version | Read what changed, try it on the practice home, then update. The safety officer agrees first |
 
 **AI comes last, if at all.** Leave it off until the home has run well for a month. Then whoever is responsible for IT decides what it may be used for, and the registered manager decides who may use it on records, one person at a time ([how](SETUP.md#ai-is-off-until-two-people-want-it)). **Start with reports:** AI can help to write one from made-up cases without seeing any resident ([how](REPORTS.md)).

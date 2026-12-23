@@ -221,7 +221,7 @@ Signing on a phone uses a **plugin**, like email. The home can use any service w
 
 ## Changes needed in Paul
 
-These are general improvements, made in the `paul` repo and useful to every kind of firm. **E1 to E5 are done** (Paul v0.15), with a made-up service standing in for the signing one. The "Why" column says how things were before.
+These are general improvements, made in Paul and useful to every kind of firm. **E1 to E5 are done** (Paul v0.15), with a made-up service standing in for the signing one. The "Why" column says how things were before.
 
 | # | Change | Why |
 | --- | --- | --- |
@@ -234,12 +234,12 @@ These are general improvements, made in the `paul` repo and useful to every kind
 
 ## Repositories
 
-| Repo | Holds |
+| Folder | Holds |
 | --- | --- |
-| `paul` | The general CRM engine, with the changes above |
-| `caredear-paul` (today's `caredear-local` folder) | The care module, care pack, Paul's Home, care documents and safety notes |
+| `engine/` | Paul, the general CRM engine, with the changes above. A copy: it is not changed here |
+| Everything else | The care module, care pack, Paul's Home, care documents and safety notes |
 
-The care repo pins an exact Paul in `paul.json`. A care home then gets a care-focused project, and Paul stays general. Both are AGPL-3.0-or-later.
+A home gets one project, and Paul stays general. `npm run paul` checks that the copy is exact. All of it is AGPL-3.0-or-later.
 
 ## Decisions
 

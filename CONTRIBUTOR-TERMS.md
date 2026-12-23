@@ -6,7 +6,7 @@ You keep the copyright in what you send. You also let the maintainer use it unde
 
 ## What you agree to
 
-"The maintainer" is Global Digital Enterprise Limited, which holds the main copyright in Caredear Paul (company number 16967439, England and Wales), and anyone who takes the project over from it. "Your contribution" is anything you send to be included: code, words, pictures or tests.
+"The maintainer" is Global Digital Enterprise Limited (company number 16967439, England and Wales), the authors who started Caredear Paul, and anyone who takes the project over from them. "Your contribution" is anything you send to be included: code, words, pictures or tests.
 
 1. **You keep your copyright,** and may use your contribution anywhere else.
 2. **You give everyone** a licence to your contribution under AGPL-3.0-or-later.

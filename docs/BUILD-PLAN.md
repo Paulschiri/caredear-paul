@@ -8,7 +8,7 @@
 
 1. Model first, then schema checks, then the sample home, then screens, then documents.
 2. A phase is done when its exit test passes. The earlier tests, and Paul's own, must still pass.
-3. Anything useful to every kind of firm goes into `paul`. Only care goes here.
+3. Anything useful to every kind of firm goes into Paul, the engine. Only care goes in `module/`.
 4. Made-up residents only.
 5. No new dependency without a written reason. Paul has none today.
 
@@ -34,7 +34,7 @@ Size is relative effort: S small, M medium, L large. Phases 6 and 7 can run side
 
 ## Phase 0: Make Paul extendable (done 22 December 2026)
 
-In the `paul` repo, except 0.1 and 0.7.
+In Paul, except 0.1 and 0.7.
 
 | # | Work | Design |
 | --- | --- | --- |
@@ -51,7 +51,7 @@ In the `paul` repo, except 0.1 and 0.7.
 - Changing a row's words directly in the file is found by the integrity check.
 - The three sample firms still build and all Paul tests pass.
 
-**Result:** met, in Paul v0.14. The guide is `docs/MODULES.md` in the `paul` repo. The kinds of information for care are in [module/information.mjs](../module/information.mjs). Two rules in the design's access table need code as well as a role: which parts of an admission a nurse may change (phase 5), and who may approve a plan (phase 4).
+**Result:** met, in Paul v0.14. The guide is [MODULES.md](../engine/docs/MODULES.md). The kinds of information for care are in [module/information.mjs](../module/information.mjs). Two rules in the design's access table need code as well as a role: which parts of an admission a nurse may change (phase 5), and who may approve a plan (phase 4).
 
 ## Phase 1: Care data and care pack
 
@@ -172,7 +172,7 @@ In the `paul` repo, except 0.1 and 0.7.
 | 8.6 | Licence, security contact, contribution guide and a note on the name Paul |
 | 8.7 | Full check for passwords, private notes and personal data in files and history |
 | 8.8 | Automatic tests on GitHub, on Windows and Linux |
-| 8.9 | Publish `paul`, then `caredear-paul`, and tag v0.1 |
+| 8.9 | Publish `caredear-paul`, with the engine inside, and tag v0.1 |
 
 **Exit test:** on a clean computer, someone who has not seen the project follows the README and completes the journey. Publishing needs the maintainer's approval.
 
@@ -252,10 +252,10 @@ In likely order: fluid and food charts, alerts, medicines import, group view acr
 | Decision | Needed by | Suggested |
 | --- | --- | --- |
 | SQLite, not MySQL | Decided 22 Dec 2026 | SQLite |
-| Two repos, or care inside `paul` | Decided 22 Dec 2026 | Two repos |
+| One project or two | Changed 23 Dec 2026 | One public project. Paul has a project of its own, and the parts a home needs are copied into `engine/` |
 | Licence for both | Decided 23 Dec 2026, after comparing licences that ban resale | AGPL-3.0-or-later, with [rules for the names](../NAMES.md), [terms for contributors](../CONTRIBUTOR-TERMS.md) and paid licences on request |
-| Who holds the copyright | Decided 23 Dec 2026 | Global Digital Enterprise Limited |
-| Public names | Decided 23 Dec 2026 | `paul` and `caredear-paul` |
+| Who holds the copyright | Decided 23 Dec 2026 | Global Digital Enterprise Limited and the authors |
+| Public name | Decided 23 Dec 2026 | `caredear-paul` |
 | Signing service | Decided 23 Dec 2026 | eSignKit |
 | Who answers for clinical safety | Decided 23 Dec 2026 | The home that uses it, which names its own officer. The project publishes code and supplies no product |
 | Who may use AI | Decided 23 Dec 2026 | Whoever is responsible for IT decides what for. On records, only the registered manager and people they allow by name |
