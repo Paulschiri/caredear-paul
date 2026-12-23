@@ -38,6 +38,7 @@
   "server/test/helpers.mjs": "bfde1dbe9ed65e2814383378c53b35d96ad45af7cc461ff7e2fc534d4ee6d31c",
   "tools/fakesign/fake-esignkit.mjs": "87eb61322de2ef950fb779c4034af6377193fce8b6043547da7de6d3322681fd",
   "tools/fakesign/fakesign.mjs": "185db2b6d6c5087fed5a7b2a49943c105339b79453dc4b2e76b8a6f2eeeacd05",
+  "tools/lib/time.mjs": "3473c3db35deca19287ea134c4c7764efb69880b7086421bacf2650976b58a61",
   "tools/pack/build-pack.mjs": "ab1870487b7259c875881018024e17af60ac389695b447e2bf56799352936036",
   "tools/pack/skills.mjs": "de55d8324498dd3428a39d3c02e3ef4a0ac6fe344be52a114dc8ac8561b6b33d",
   "tools/verify.mjs": "4597332cc37926c4a0465c0eb12121682bbd356aa26736c28606903a942bb796",
