@@ -64,3 +64,7 @@ test('typing an address with a form is refused as well', async () => {
   for (const [p, f] of [[`/care/residents/${o}/plan/write`, { area: 'falls', body: 'x', change_summary: 'y' }], [`/care/residents/${o}/move/leave`, { how: 'discharged', sure: 'on' }], [`/care/residents/${o}/consents`, { subject: 'photographs', decision: 'given', basis: 'resident' }]]) assert.match((await b.post(p, f)).problem ?? '', /role can look at this but not change it/, p);
   assert.equal(h.one('SELECT count(*) n FROM audit_log').n, before, 'nothing was written');
 });
+
+test('everyone can read who is responsible for safe use, and every page says it is the home', async () => {
+  for (const r of ['carer', 'finance', 'manager']) { const b = await signIn(h.base, who[r]); const p = await b.open('/care/safety'); assert.match(p.words, /Paul's Home is responsible for the safe use/, r); assert.match(p.words, /Fatima Iqbal/); assert.match(p.words, /Helen Marsh/); assert.match((await b.open('/care')).words, /The home that uses it is responsible/); }
+});

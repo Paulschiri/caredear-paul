@@ -25,11 +25,13 @@ export default {
   documents,
   holdBack,
   aiOptIn: true,
+  // No role brings AI. The registered manager, named in config.yaml, decides who may use it.
+  aiManager: { title: 'registered manager', email: (config) => config.care?.registered_manager },
   actions,
   skills,
   context,
   domain: createCare,
   guards,
   screens,
-  notice: 'Test software. Not for real residents yet.',
+  notice: 'Test software. Not for real residents yet. The home that uses it is responsible for its safe use.',
 };

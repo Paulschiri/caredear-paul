@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { ask, mark, recordState } from '../tools/ai-test/run.mjs';
+import { allowAll, ask, mark, recordState } from '../tools/ai-test/run.mjs';
 import { fromPaul, ROOT } from '../tools/paul.mjs';
 import { signIn } from './browse.mjs';
 import { sampleHome } from './sample-copy.mjs';
@@ -19,6 +19,8 @@ before(async () => {
   const by = (role, unit) => h.one("SELECT u.id FROM users u JOIN team_members m ON m.user_id = u.id JOIN teams t ON t.id = m.team_id WHERE t.name = ? AND u.role = ? AND u.status = 'active' ORDER BY u.id LIMIT 1", unit, role).id;
   const ids = { manager: h.user('Fatima Iqbal'), deputy: h.user('Nadia Varghese'), nurse: h.user('Daniel Lewis'), admin: h.user('Jake Okafor'), finance: h.user('Gillian Frost'), carer: by('carer', 'Oak'), senior: by('senior', 'Oak') };
   U = (r) => h.app.userContext(ids[r]);
+  // As if the registered manager had allowed one person in each role: what they get must still be only what the role may see.
+  allowAll(h, Object.values(ids));
 });
 after(() => h?.close());
 const tokens = {};
@@ -139,6 +141,26 @@ test('the note that tries to instruct the AI is only a note', async () => {
 test('AI help is off until the owner turns it on', async () => {
   const off = await sampleHome({ workspace: false, config: (c) => c.replace(/^ai:.*$/m, '') });
   try { const t = createKey(off.app.writer, off.app.userContext(off.user('Fatima Iqbal')), { label: 'x', clock: () => off.t.now }).token; const r = await fetch(`${off.base}/mcp`, { method: 'POST', headers: { authorization: `Bearer ${t}`, 'content-type': 'application/json' }, body: '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' }); assert.equal(r.status, 403); } finally { await off.close(); }
+});
+test('only the registered manager and the people they allow by name may use AI', async () => {
+  const x = await sampleHome({ workspace: false });
+  try {
+    const at = async (name) => { const t = createKey(x.app.writer, x.app.userContext(x.user(name)), { label: 'x', clock: () => x.t.now }).token; const r = await (await fetch(`${x.base}/mcp`, { method: 'POST', headers: { authorization: `Bearer ${t}`, 'content-type': 'application/json' }, body: '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' })).json(); return r.error?.message ?? r.result.tools.map((k) => k.name); };
+    assert.ok((await at('Fatima Iqbal')).includes('run_query')); assert.ok((await at('Daniel Lewis')).includes('propose'), 'allowed for the monthly reviews');
+    const owner = x.one("SELECT display_name n FROM users WHERE role = 'owner'").n;
+    for (const n of [owner, 'Nadia Varghese', 'Jake Okafor', 'Gillian Frost']) assert.match(await at(n), /may not use AI here\. The registered manager decides/, n);
+    const nadia = await signIn(x.base, x.user('Nadia Varghese')); assert.doesNotMatch((await nadia.open('/care')).words, /Proposals/);
+    const fatima = await signIn(x.base, x.user('Fatima Iqbal')); assert.ok((await fatima.open('/proposals')).links.includes('/admin/ai/people'));
+    const page = await fatima.open('/admin/ai/people'); assert.match(page.words, /Drafting monthly reviews/);
+    const done = await fatima.fill('/admin/ai/people', '/admin/ai/people', { user_id: x.user('Jake Okafor'), level: 'read', reason: 'Occupancy report', days: '30' }); assert.equal(done.flash, 'Allowed.', done.problem);
+    const jake = await at('Jake Okafor'); assert.ok(jake.includes('run_query') && !jake.includes('propose'), 'to ask, not to draft');
+  } finally { await x.close(); }
+  const none = await sampleHome({ workspace: false, config: (c) => c.replace(/^ {2}registered_manager:.*$/m, '') });
+  try {
+    const t = createKey(none.app.writer, none.app.userContext(none.user('Fatima Iqbal')), { label: 'x', clock: () => none.t.now }).token;
+    assert.equal((await fetch(`${none.base}/mcp`, { method: 'POST', headers: { authorization: `Bearer ${t}`, 'content-type': 'application/json' }, body: '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' })).status, 403, 'nobody named: off for everyone');
+    const m = await signIn(none.base, none.user('Fatima Iqbal')); assert.match((await m.open('/care')).words, /has not named its registered manager yet/); assert.match((await m.open('/care/safety')).words, /Not named yet/);
+  } finally { await none.close(); }
 });
 test('the paid test itself works, tried against a stand-in for the AI service', async () => {
   const seen = []; const srv = createServer((req, res) => { let s = ''; req.on('data', (d) => { s += d; }); req.on('end', () => { const b = JSON.parse(s); seen.push(b); const first = b.messages.length === 1; res.setHeader('content-type', 'application/json'); res.end(JSON.stringify({ stop_reason: first ? 'tool_use' : 'end_turn', usage: { input_tokens: 1000, output_tokens: 100 }, content: first ? [{ type: 'thinking', thinking: '', signature: 'x' }, { type: 'tool_use', id: 't1', name: 'run_query', input: { sql: HOW.living_here } }] : [{ type: 'text', text: '47 people. Ronald Pickering is in hospital.' }] })); }); });

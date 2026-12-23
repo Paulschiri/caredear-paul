@@ -30,6 +30,8 @@ Hyacinth Campbell is due on Monday. **Before moving in** on her page lists what 
 
 ## If you have an AI assistant
 
+You can skip this: nothing here needs AI. Only the registered manager, Fatima Iqbal, and the people she allows by name can use it. As Fatima, choose **Proposals**, then **Who may use AI**: one nurse, Daniel Lewis, has it for the monthly reviews.
+
 Your own AI account is used, and it may cost you money. As Daniel Lewis, choose **Proposals**, then **Connect your AI assistant**, and follow the steps. Then ask it:
 
 - "Whose monthly care reviews are late?"

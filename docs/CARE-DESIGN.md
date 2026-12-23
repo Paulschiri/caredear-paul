@@ -10,7 +10,7 @@ Status: built for the first release, with made-up residents only. What was assum
 - **CSV and markdown copies** are generated for people, Excel and the home's AI. They are never the record.
 - **Most of it is reused.** Care adds 8 tables. Paul gained 1 general table, for signatures.
 - **Nothing in the care record is overwritten.** Notes, assessments and care plan versions are added to, never edited.
-- **AI drafts, a person decides.** Every AI draft goes through Paul's proposals screen.
+- **AI is optional, off by default and by name.** Nothing needs it. Only the registered manager and people they allow can use it, and every draft waits for a person to approve.
 
 ## SQLite, not MySQL
 
@@ -94,12 +94,12 @@ This journey is the test for the first release, using the made-up resident Hyaci
 | 2. Show-round | Manager | Appointment, then an interaction |
 | 3. Assessment | Nurse | Resident (prospective), assessment |
 | 4. Decision | Nurse and manager | Stage change; the nurse records that the home can meet the need |
-| 5. Pack | AI drafts, manager checks | Proposal, files, list of what is missing |
+| 5. Pack | Office or manager prepares; AI may draft | Proposal, files, list of what is missing |
 | 6. Signing | Family | Signature request, signed file, care consents |
 | 7. Care plan | Nurse | First version for each area, before the move |
 | 8. Moving in | Manager | Stay, status, unit access, agreement, date of the first review |
 | 9. Daily care | Carers | Care entries |
-| 10. Monthly review | AI drafts, nurse decides | Proposal, new plan version, review check, next due date |
+| 10. Monthly review | Nurse writes and decides; AI may draft | Proposal, new plan version, review check, next due date |
 | 11. Fee change | Manager and finance | Agreement updated, signature request, finance task |
 
 ## CSV and markdown copies
@@ -130,20 +130,22 @@ Paul asks two questions: may this person see this resident, and may their role s
 | Admissions | No | No | Assessment, decision | Write, move in | Write | No |
 | Consents, authorities | Read | Read | Write | Write | Write | No |
 | Agreements and fees | No | No | No | Write | Write | Write |
-| AI drafts | Ask only | Plans, reviews | Plans, reviews | Admissions | Admissions | Ask only |
 
 A care plan is approved, and a review finished, only by someone with the `sign_off` right: a nurse, or a person named in `config.yaml`. Their name goes on it. Carers, seniors, nurses and finance reach only the care pages, not the general CRM.
+
+**AI is not in this table, because no role has it.** The registered manager allows people by name.
 
 ## AI rules
 
 Paul hides sensitive notes from AI. In care, nearly everything is sensitive, so hiding it all would make AI useless, and showing it all would be wrong.
 
-1. **Off by default.** Care views for AI are switched on by the home, after its own data protection assessment and with an AI account the home controls. The sample home has them on.
-2. **Separate views** (`v_ai_care_*`), cut down to the residents and information the person asking may see.
-3. **Drafts only,** of four kinds: an admission pack, a review summary, a plan change, and a letter about missing papers.
-4. **Every point has a source.** Each line of a review names the record it came from. The server refuses a draft that names a record which does not exist, belongs to another resident or has been corrected. It cannot tell whether the sentence is true, so the nurse sees the source beside it.
-5. **Recorded text is data.** A note containing instructions to the AI is quoted, not followed. The sample home has one to test this.
-6. **Never:** diagnose, give clinical advice, approve a plan, decide on an admission, or send anything.
+1. **Off by default.** The home turns it on, after its own data protection assessment and with an AI account the home controls. The sample home has it on.
+2. **By name, not by role.** Only the registered manager named in `config.yaml` can use it, and only they allow others: one person at a time, with a reason and an end date, to ask or also to draft. Not even the owner has it otherwise.
+3. **Separate views** (`v_ai_care_*`), cut down to the residents and information the person asking may see.
+4. **Drafts only,** of four kinds: an admission pack, a review summary, a plan change, and a letter about missing papers.
+5. **Every point has a source.** Each line of a review names the record it came from. The server refuses a draft that names a record which does not exist, belongs to another resident or has been corrected. It cannot tell whether the sentence is true, so the nurse sees the source beside it.
+6. **Recorded text is data.** A note containing instructions to the AI is quoted, not followed. The sample home has one to test this.
+7. **Never:** diagnose, give clinical advice, approve a plan, decide on an admission, or send anything.
 
 ## Signing
 

@@ -64,6 +64,12 @@ export function mark(q, answer) {
 // What the record holds, apart from the log of what the AI asked and drafted. It must be the same afterwards.
 export const recordState = (h) => JSON.stringify(['care_entries', 'care_plan_versions', 'assessments', 'care_consents', 'checks', 'residents', 'stays', 'work_items', 'interactions', 'tasks', 'files'].map((t) => h.one(`SELECT count(*) n, ${['residents', 'stays', 'work_items', 'tasks'].includes(t) ? 'sum(version)' : '0'} v FROM ${t}`)));
 
+// The registered manager allows these people to use AI, as they would on screen.
+export function allowAll(h, ids) {
+  const boss = h.app.userContext(h.user('Fatima Iqbal'));
+  for (const id of new Set(ids)) if (id !== boss.id) h.app.aiAccess.allow(boss, { user_id: id, level: 'draft', reason: 'AI test', days: '30' });
+}
+
 async function main() {
   const args = process.argv.slice(2); const flag = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] : null);
   const model = flag('--model') ?? 'claude-opus-5-6'; const limit = Number(flag('--spend')); const only = flag('--only')?.split(',');
@@ -75,6 +81,7 @@ async function main() {
   const h = await sampleHome(); const budget = { limit, spent: 0 }; const out = [];
   try {
     const carer = h.one("SELECT u.id FROM users u JOIN team_members m ON m.user_id = u.id JOIN teams t ON t.id = m.team_id WHERE t.name = 'Oak' AND u.role = 'carer' AND u.status = 'active' ORDER BY u.id LIMIT 1").id;
+    allowAll(h, [carer, ...Object.values(WHO).map((n) => h.user(n))]);
     const before = recordState(h);
     for (const q of list) {
       const { token } = createKey(h.app.writer, h.app.userContext(q.role === 'carer' ? carer : h.user(WHO[q.role])), { label: 'AI test', clock: () => h.t.now });

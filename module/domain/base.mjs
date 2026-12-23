@@ -10,7 +10,7 @@ export function createBase(kit) {
   const { one, all, access, needSee, NotFound, Refused, opt, need, clock, localTime, localDate, newId, setTeamAccess, pack, config } = kit;
   const care = pack.care;
   if (!care) throw new Error('The care module needs the care pack: set "pack: care" in config.yaml.');
-  const settings = { clinical_team: 'Nurses', sign_off: [], ...(config.care ?? {}) };
+  const settings = { clinical_team: 'Nurses', sign_off: [], registered_manager: null, safety_officer: null, ...(config.care ?? {}) };
 
   // Someone named for sign-off may also write care records, whatever their role: a deputy who is a registered nurse, say.
   const needChange = (user, kind) => { if (!(kind === 'care' && maySignOff(user))) kit.needChange(user, kind); };

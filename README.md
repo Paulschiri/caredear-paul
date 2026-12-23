@@ -2,7 +2,9 @@
 
 **Admissions and care management for care homes, on a record the home owns.** It adds a care module to [Paul](https://github.com/Paulschiri/paul), a lightweight CRM that runs on your own computer.
 
-> **Not for real residents yet.** Backups, a clinical safety case and an outside security test are still to come. Use it with made-up people only.
+> **Not for real residents yet.** Backups and an outside security test are still to come. Use it with made-up people only.
+>
+> **A home that puts it to use is responsible for its safe use,** including clinical safety. It comes as it is, without warranty and without a safety case. Read [who is responsible](docs/SAFETY.md) first.
 
 ![An admission: what is left to do before Hyacinth Campbell can move in](docs/pictures/admission.png)
 
@@ -29,9 +31,8 @@ The first start builds **Paul's Home**, a made-up home with 47 residents and a m
 | **Monthly reviews** | The month's notes beside the plan, and a reminder when the next one is due |
 | **Consents** | Who may decide, and whether anyone has seen the document that says so |
 | **Copies** | CSV files for Excel, and a handover sheet for each unit to print |
-| **AI help (optional)** | Your own assistant reads what you may see and drafts. Every line names its source, and a person decides |
 
-<img src="docs/pictures/phone.png" width="260" alt="A resident's page on a phone"> <img src="docs/pictures/ai-draft.png" width="560" alt="An AI draft of a review, with its source shown above it">
+<img src="docs/pictures/phone.png" width="260" alt="A resident's page on a phone"> <img src="docs/pictures/resident.png" width="560" alt="A resident's page, with allergies at the top and the latest notes">
 
 ## What it does not do
 
@@ -42,8 +43,9 @@ Medicines, food and drink charts, incident forms, alerts, staff rotas, billing, 
 1. **The home owns the record.** One SQLite file on a computer the home controls. Leaving means copying a file.
 2. **Always readable.** CSV and text copies are kept up to date beside it.
 3. **Nothing is quietly changed.** Notes and plans are added to, never overwritten, and a chained log shows whether anyone altered the file.
-4. **AI drafts, a person decides.** AI is off until the home turns it on.
-5. **Few moving parts.** Plain JavaScript, no dependencies, no build step.
+4. **Few moving parts.** Plain JavaScript, no dependencies, no build step.
+
+It works fully without AI, and AI is off in a new home. If a home turns it on, only the registered manager can use it, and the people they allow by name, for a time and a reason ([how](docs/SETUP.md#ai-is-off-unless-the-registered-manager-wants-it)).
 
 ## Read more
 
@@ -51,7 +53,7 @@ Medicines, food and drink charts, incident forms, alerts, staff rotas, billing, 
 - [The build plan](docs/BUILD-PLAN.md): what is done and what comes next
 - [What we assumed](docs/ASSUMPTIONS.md): please tell us where we are wrong
 - [Setting up a home](docs/SETUP.md): folders, permissions, encryption, online signing, AI
-- [Clinical safety](docs/SAFETY.md): who is responsible, with made-up examples
+- [Clinical safety](docs/SAFETY.md): what the home is responsible for, with made-up examples
 - [Paul's Home](samples/README.md): the made-up people and their stories
 
 ## Check it

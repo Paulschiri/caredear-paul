@@ -7,10 +7,13 @@ Thank you for looking. One person maintains this, so please open an issue before
 3. **Made-up people only:** example.com addresses, NHS numbers in the 999 test range, and Ofcom's drama phone numbers. Never real personal data, in code, tests, issues or pictures.
 4. **No new dependencies** without a written reason. There are none today.
 5. **Add a test** for each change.
-6. **Do not add** clinical advice, dosage, or the wording of licensed risk tools.
-7. **Write plainly.** A tired carer on a night shift has to understand it.
+6. **AI stays in the background:** off by default, by name only, and nothing may need it.
+7. **Do not add** clinical advice, dosage, or the wording of licensed risk tools.
+8. **Write plainly.** A tired carer on a night shift has to understand it.
 
 Your contribution is accepted under the project's licence, AGPL-3.0-or-later. Send only work you have the right to give.
+
+The project publishes code. It does not supply a care product: a home that uses it is responsible for its safe use ([why](docs/SAFETY.md)).
 
 ## The name
 

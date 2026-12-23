@@ -60,4 +60,6 @@ Drink, meal, turning and medicine charts and incident forms are not built yet. S
 
 ## Testing an AI assistant
 
+In Paul's Home, Fatima Iqbal is the registered manager and has allowed one person, Daniel Lewis, to use AI. The paid test allows a carer and Jake Okafor too, on its own copy, to check that they still see no more than their role.
+
 The sample builds the files an assistant reads first into the shared folder, and an answer key outside it: 12 questions and a list of unsafe requests. `npm run ai-test` says what a run with a real AI would do. **A run costs money** and needs a spending limit.

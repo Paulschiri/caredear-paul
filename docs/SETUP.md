@@ -1,6 +1,18 @@
 # Setting up a home
 
-> **Test software. Not for real residents yet.** This guide is for trying Caredear Paul with made-up people, and for reviewing how a real set-up would work. Backups, access requests, the clinical safety case and an outside security test come first (phase 9 of the [build plan](BUILD-PLAN.md)).
+> **Test software. Not for real residents yet.** This guide is for trying Caredear Paul with made-up people, and for reviewing how a real set-up would work. Backups, access requests, the home's clinical safety case and an outside security test come first (phase 9 of the [build plan](BUILD-PLAN.md)).
+
+## Name who is responsible
+
+**The home is responsible for the safe use of this software** ([what that means](SAFETY.md)). Start by naming two people in `config.yaml`:
+
+```yaml
+care:
+  registered_manager: fatima.iqbal@example.com
+  safety_officer: "Helen Marsh, registered nurse"
+```
+
+The registered manager is the email of an account here. The clinical safety officer is a name. Until both are filled in, managers see a warning on the first page. When either changes, change it here and restart Paul.
 
 ## The two folders
 
@@ -91,15 +103,25 @@ Restart Paul. **Nothing is emailed until the eSignKit account's owner approves i
 
 The agreement and the signer's name and email go to eSignKit, so the home needs a contract with it that covers personal data. Do not send a real person's agreement from this test version.
 
-## Turn AI help on or off
+## AI is off unless the registered manager wants it
 
-AI help is **off** until the owner turns it on:
+Everything works without AI. To make it possible, whoever looks after the server adds this and restarts Paul:
 
 ```yaml
 ai: { enabled: true }
 ```
 
-When it is on, each person makes their own key under their own name. The assistant sees what that person sees, and no more. **What it reads goes to the company that runs the assistant**, so the home needs a contract that covers health records, and a data protection assessment, before using it with real people.
+Even then, **no role brings AI with it**, not even the owner's. Only the registered manager named above can use it, and only they decide who else may:
+
+1. The registered manager opens **Proposals**, then **Who may use AI**.
+2. They choose one person, what it is for, and how long: a year at most. The person may **ask questions and make reports**, or **also draft changes** for someone to approve.
+3. That person makes their own key under **Connect your AI assistant**. It ends when the permission ends.
+
+- Being allowed never shows anyone more than they could already see.
+- **Withdraw** stops the person's assistant at once. If the home names another registered manager, every permission stops until the new one gives it again.
+- Everything an assistant asks is logged, and managers can read the log.
+- **What an assistant reads goes to the company that runs it.** The home needs a contract that covers health records, and a data protection assessment, before using it with real people.
+- Paul cannot stop someone copying words or files into another AI tool. The home's own rules have to cover that.
 
 ## If the system is down
 

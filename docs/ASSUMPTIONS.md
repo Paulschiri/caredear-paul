@@ -52,7 +52,7 @@ These are guesses about how a home works. A manager or nurse should confirm them
 
 ## AI help
 
-1. Off unless `config.yaml` turns it on. It is on in Paul's Home so that it can be tried.
+1. Off unless `config.yaml` turns it on. **Even then, only the registered manager and the people they allow by name can use it** (decided 23 December). No role brings it. It is on in Paul's Home so that it can be tried.
 2. It can draft four things: a review summary, a change to a plan, an admission pack, and a letter about missing papers. It cannot write notes, record consent, decide on an admission, move anyone in, approve or send.
 3. Every line of a review, and every reason for a plan change, must name a real record about that resident, which the person asking may see and which has not been corrected. Otherwise the server refuses the draft.
 4. **That check proves the record exists, not that the sentence is true.** Numbers that are not in the source are pointed out. Anything subtler is for the nurse, who sees the source beside the draft and must tick that they have read the notes.
@@ -69,7 +69,7 @@ These are guesses about how a home works. A manager or nurse should confirm them
 
 ## Not checked
 
-- **Linux and Mac.** Everything was run on Windows 11. The automatic tests on GitHub cover Windows and Linux, but they run only once the projects are there.
+- **Linux and Mac.** Everything was run on Windows 11. Paul's own tests also pass on Linux. The care tests have not run there yet.
 - Several people using it at once, for days. Speed was not measured under load.
 - Whether people with poor sight, or who use a screen reader, can use the pages.
 - Any of it with real care staff.

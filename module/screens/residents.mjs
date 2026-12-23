@@ -2,7 +2,7 @@
 // Residents, daily notes, family, and moves.
 
 export function residentScreens(ui) {
-  const { html, table, link, f, render, C, one, all, form, fold, area, when, badge, day, due, who, select, clock, NotFound, editable } = ui;
+  const { html, notNamed, table, link, f, render, C, one, all, form, fold, area, when, badge, day, due, who, select, clock, NotFound, editable } = ui;
   const roomOrder = (a, b) => (a.unit ?? '~').localeCompare(b.unit ?? '~') || Number(/\d+/.exec(a.room ?? '')?.[0] ?? 999) - Number(/\d+/.exec(b.room ?? '')?.[0] ?? 999) || a.full_name.localeCompare(b.full_name);
   const note = (u, e, canCorrect) => html`<div class="entry" id="${e.entry_id}"><span class="muted">${f.when(e.occurred_at)} · ${e.recorded_by_name}${e.recorded_by_role ? `, ${e.recorded_by_role}` : ''}${e.kind === 'movement' ? ' · move' : ''}${e.assisted_by ? ' · with AI help' : ''}</span>
 ${e.redacted_at ? html`<p class="muted">Removed under the retention rules.</p>` : e.corrected_by ? html`<p class="was"><s>${e.note_text}</s></p><p class="muted">Put right by ${link(`#${e.corrected_by}`, 'a later entry')}.</p>` : html`<p>${e.note_text}</p>`}
@@ -23,9 +23,11 @@ ${canCorrect && e.kind === 'daily_note' && !e.corrected_by && !e.redacted_at && 
     const late = u.maySee('care') ? new Set(all("SELECT DISTINCT resident_id FROM v_care_reviews_due WHERE due_on < ?", f.day(clock())).map((x) => x.resident_id)) : new Set();
     const before = rows.filter((r) => ['discharged', 'deceased'].includes(r.status));
     return render(ctx, { title: 'Residents', nav: '/care', body: html`<h1>Residents</h1>
+${u.seesEveryone && notNamed().length ? html`<p class="problem">The home has not named its ${notNamed().join(' or its ')} yet. ${link('/care/safety', 'Who is responsible')}</p>` : ''}
 ${living.length ? '' : html`<p class="empty">Nobody here that you may see. Your manager gives access by unit.</p>`}
 ${units.map(([id, name]) => { const here = living.filter((r) => r.unit_team_id === id); return html`<h2>${name} · ${here.length}</h2>${u.maySee('notes') ? html`<p>${link(`/care/units/${id}`, 'What was written today')}</p>` : ''}<div class="tiles">${here.map((r) => html`<a class="tile" href="/care/residents/${r.resident_id}"><b>${r.room?.replace('Room ', '')}. ${r.full_name}</b><br>${r.status === 'in_hospital' ? badge('in hospital', 'late') : ''} ${late.has(r.resident_id) ? badge('review late', 'late') : ''} <span class="muted">${last ? (last.get(r.resident_id) ? `Last note ${f.when(last.get(r.resident_id))}` : 'No note this week') : ''}</span></a>`)}</div>`; })}
-${before.length ? fold(`People who have left or died (${before.length})`, html`<ul>${before.map((r) => html`<li>${link(`/care/residents/${r.resident_id}`, r.full_name)} ${badge(r.status === 'deceased' ? 'died' : 'left', 'closed')}</li>`)}</ul>`) : ''}` });
+${before.length ? fold(`People who have left or died (${before.length})`, html`<ul>${before.map((r) => html`<li>${link(`/care/residents/${r.resident_id}`, r.full_name)} ${badge(r.status === 'deceased' ? 'died' : 'left', 'closed')}</li>`)}</ul>`) : ''}
+<p class="muted">${link('/care/safety', 'Who is responsible for safe use')}</p>` });
   }
 
   // Everything written about one unit in the last day, for the change of shift.

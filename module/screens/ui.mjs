@@ -4,7 +4,7 @@
 import { markdown } from '../domain/documents.mjs';
 
 export function createUi(kit) {
-  const { html, raw, link, f, csrfField, back, typed, render, domain, clock, select } = kit;
+  const { config, one, html, raw, link, f, csrfField, back, typed, render, domain, clock, select } = kit;
   const day = (d) => (d ? f.date(`${String(d).slice(0, 10)}T12:00:00Z`) : '');
   const age = (dob) => { if (!dob) return null; const t = f.day(clock()); return Number(t.slice(0, 4)) - Number(dob.slice(0, 4)) - (t.slice(5) < dob.slice(5) ? 1 : 0); };
   // A form with everything Paul needs on it: the check that it came from this page, where to go back to, and what
@@ -40,5 +40,9 @@ ${u.maySee('notes') || u.maySee('care') ? html`<p class="${r.allergies && !/^no 
     }
     return html`<div class="plan">${out.map(([k, t]) => html`<div class="${k}">${k === 'gone' ? 'Before: ' : k === 'added' ? 'Now: ' : ''}${t || raw('&nbsp;')}</div>`)}</div>`;
   }
-  return { ...kit, C: domain, day, age, form, fold, area, when, plan, badge, due, who, options, compare, select };
+  // The two people a home names in config.yaml, under care:. A registered manager counts only if they sign in here.
+  const manager = () => one("SELECT display_name name FROM users WHERE lower(email) = lower(?) AND status = 'active'", String(domain.settings.registered_manager ?? ''))?.name ?? null;
+  const officer = () => { const s = domain.settings.safety_officer; return typeof s === 'string' && s.trim() ? s.trim() : null; };
+  const notNamed = () => [manager() ? null : 'registered manager', officer() ? null : 'clinical safety officer'].filter(Boolean);
+  return { ...kit, manager, officer, notNamed, home: config.business?.name ?? 'This home', C: domain, day, age, form, fold, area, when, plan, badge, due, who, options, compare, select };
 }

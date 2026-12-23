@@ -150,7 +150,7 @@ In the `paul` repo, except 0.1 and 0.7.
 | # | Work |
 | --- | --- |
 | 7.1 | Care views for AI, limited to the person's residents and information |
-| 7.2 | The home's on and off switch |
+| 7.2 | The home's on and off switch, and use by name: the registered manager, and people they allow |
 | 7.3 | Drafts: admission pack, review summary, plan change, missing documents |
 | 7.4 | Source check: every point names a real entry for the right resident |
 | 7.5 | Care skills and context pack |
@@ -184,7 +184,7 @@ In the `paul` repo, except 0.1 and 0.7.
 | --- | --- | --- |
 | 9.1 | Encrypted backups, a timed restore, and a daily outside anchor | Build |
 | 9.2 | Access requests, keeping periods and erasure | Build |
-| 9.3 | Hazard log and clinical safety case, for the software (DCB0129) and for the home (DCB0160). [An example](SAFETY.md) | A clinical safety officer on each side |
+| 9.3 | Hazard log and clinical safety case. **The home is responsible** ([why, with an example](SAFETY.md)) | The home and its clinical safety officer. Whoever supplies the software to the home, if someone does, for the maker's side (DCB0129) |
 | 9.4 | Data protection assessment template | The maintainer, with the home |
 | 9.5 | Outside security test | A specialist |
 | 9.6 | Install guide for a UK cloud server and for a mini PC | Build |
@@ -220,4 +220,6 @@ In likely order: incidents, fluid and food charts, alerts, medicines import, gro
 | Licence for both | Decided 23 Dec 2026 | AGPL-3.0-or-later |
 | Public names | Decided 23 Dec 2026 | `paul` and `caredear-paul` |
 | Signing service | Decided 23 Dec 2026 | eSignKit |
-| Clinical safety officer for the software | Before a pilot | Each home names its own as well |
+| Who answers for clinical safety | Decided 23 Dec 2026 | The home that uses it, which names its own officer. The project publishes code and supplies no product |
+| Who may use AI | Decided 23 Dec 2026 | Only the registered manager and people they allow by name |
+| Whether anyone will supply it to a home, and so take on the maker's side of safety | Before a pilot | Take advice first |

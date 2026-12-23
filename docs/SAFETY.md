@@ -1,30 +1,45 @@
 # Clinical safety
 
-**This is a worked example with made-up people. It is not a safety case, and nobody qualified has reviewed it.** Do not use Caredear Paul with real residents until phase 9 of the [build plan](BUILD-PLAN.md) is done.
+**The home that puts this software to use is responsible for its safe use.** That is so whether it sets it up itself or pays someone to.
 
-## Who is responsible
+Caredear Paul is open source code, published as it is and without warranty ([LICENSE](../LICENSE)). The people who publish it do not run it in any home, check how it is set up, or watch over it. They have not approved it for care, and **no safety case comes with it**. It gives no clinical advice.
 
-In England there are two NHS standards for software used in care. Each needs a named clinical safety officer: a registered clinician, such as a nurse, trained in managing clinical risk.
+Do not use it with real residents until phase 9 of the [build plan](BUILD-PLAN.md) is done.
 
-| Standard | Who it is for | Who names the officer | In Paul's Home (made up) |
-| --- | --- | --- | --- |
-| DCB0160 | The organisation that uses the software | **The home** | Helen Marsh, registered nurse |
-| DCB0129 | Whoever makes the software, or supplies it for real use | **The maker or supplier** | Dr Owen Tate, GP |
+## What the home takes on
 
-- A home cannot cover both by naming its own officer. One person may do both jobs, if both sides agree.
+Before a real resident goes in, the home:
+
+1. **Names its registered manager and its clinical safety officer** in `config.yaml`. The officer is a registered clinician, such as a nurse, trained in managing clinical risk. Everyone who signs in can see both names under **Who is responsible for safe use**, and managers see a warning until both are there.
+2. **Decides whether the software is fit** for its residents, and writes its own hazard log and safety case. The table below is a start, not an answer.
+3. **Sets it up safely:** accounts, folder permissions, encryption, backups ([how](SETUP.md)).
+4. **Trains its staff,** and practises what to do when the system is down.
+5. **Does its own data protection assessment,** and decides who, if anyone, may use AI.
+6. **Checks each new version,** and any change it makes, before using it.
+
+## The NHS standards
+
+In England there are two standards for the clinical safety of health software. Each asks for a named clinical safety officer.
+
+| Standard | Who it is for | Here |
+| --- | --- | --- |
+| DCB0160 | The organisation that uses the software | The home |
+| DCB0129 | Whoever makes the software, or supplies it for real use | Nobody has done this work. If a home or its commissioner needs it, whoever supplies the software to that home has to arrange it |
+
+- **Someone who installs, changes, hosts or supports this for a home may count as its supplier,** whatever this page says. They should take advice, and agree in writing with the home who does what.
 - NHS England has been reviewing both standards. Check the current ones, and how they apply to a care home, before a pilot.
-- Whoever puts a changed version of this code into real use should take advice on whether they have become its maker.
+- This page explains how the project works. It is not legal advice.
 
 ## Example hazards for Paul's Home
 
-A real log is longer, and its scores come from the safety officers. These show where the design already helps, and where it does not.
+Paul's Home and its safety officer, Helen Marsh, are made up. **Nobody qualified has reviewed this table.** A real log is longer, and its scores come from the home's safety officer. These show where the design already helps, and where it does not.
 
 | # | What could go wrong | What the software does | What the home still has to do |
 | --- | --- | --- | --- |
 | H1 | Someone follows an old care plan | One plan in force for each area. The older ones are marked as replaced | Throw away old handover sheets |
 | H2 | A note goes on the wrong resident's record | The name is at the top of each page. A correction keeps both versions | Check the name before saving |
 | H3 | An allergy is missed | Shown on the resident's page and the handover sheet | Record it before moving in. Keep the medicines record as the authority |
-| H4 | An AI draft says something untrue | Each line must name a real record, and a nurse must approve it | Read the source. The software cannot tell whether a sentence is true |
+| H4 | An AI draft says something untrue | Only the registered manager, and people they name, can use AI. Each line must name a real record, and a person must approve it | Allow few people. Read the source. The software cannot tell whether a sentence is true |
 | H5 | A review is missed | A reminder before it is due, and a list of late ones | Someone looks at the list each week |
 | H6 | The system is down on a shift | Handover sheets can be printed | Decide when to print them, and practise |
 | H7 | A copy of the file is read by someone who should not | Access by unit and role on screen | Folder permissions and disk encryption ([how](SETUP.md)) |
