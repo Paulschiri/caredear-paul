@@ -321,4 +321,4 @@ It stops if a home is there twice or belongs to another company. It says which h
 | **Sign-in with Microsoft 365** | Not tried. Test it before anything else |
 | **Bringing in old notes, plans and agreements** | Keep the old record readable |
 
-Nobody has yet followed this guide in a real home. Steps 3 to 7 were tried on a made-up one, by an automatic test ([setup.test.mjs](../test/setup.test.mjs)).
+Nobody has yet followed this guide in a real home. The commands that check the lists, make a home, change its people and bring in residents are run on a made-up home by an automatic test ([setup.test.mjs](../test/setup.test.mjs)), and the practice home in step 6 was tried by hand. Real sign-in, HTTPS, folder permissions and starting with the computer have not been tried as part of this guide.
