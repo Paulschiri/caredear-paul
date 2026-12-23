@@ -48,7 +48,7 @@ try {
       const path = list.shift(); const kind = path.replace(/[a-z]{3}_\w+/g, ':id').replace(/=[^&]*/g, '='); if (seen.has(kind)) continue; seen.add(kind); await go(path); count++;
       const r = await evaluate(`({ w: document.documentElement.scrollWidth, links: [...document.querySelectorAll('a[href^="/"]')].map((a) => a.getAttribute('href').split('#')[0]) })`);
       if (r.w > 376) { wide++; console.log(`TOO WIDE (${r.w}) ${role} ${path}: ${await evaluate(`[...document.querySelectorAll('main *')].filter((e) => e.getBoundingClientRect().right > 376 && !e.closest('.scroll')).slice(0, 3).map((e) => e.tagName + '.' + e.className + ' ' + e.textContent.trim().slice(0, 40)).join(' | ')`)}`); }
-      list.push(...r.links.filter((l) => !/\/(open|download|raw)$|^\/care\/documents|^\/files\/fil_/.test(l)));
+      list.push(...r.links.filter((l) => !/\/(open|download|raw)$|\/file\?table=|^\/care\/documents|^\/files\/fil_/.test(l)));
     }
     console.log(`${role}: ${count} kinds of page looked at`);
   }
@@ -58,7 +58,7 @@ try {
     const shot = async (name, role, path, w, hgt, mobile = false) => { await size(w, hgt, mobile); await person(who[role]); await go(path); writeFileSync(join(out, `${name}.png`), Buffer.from((await cmd('Page.captureScreenshot', { format: 'png' })).data, 'base64')); };
     await shot('residents', 'other', '/care', 1200, 760); await shot('resident', 'other', `/care/residents/${harold.resident_id}`, 1200, 900);
     await shot('admissions', 'office', '/care/admissions', 1200, 620); await shot('admission', 'manager', `/care/admissions/${admission}`, 1200, 1000);
-    await shot('reports', 'head', '/care/reports', 1200, 900);
+    await shot('reports', 'head', '/care/reports', 1200, 900); await shot('fixed-report', 'manager', '/care/reports/home/moves?from=2026-12-01&to=2026-12-12', 1200, 1000);
     await shot('phone', 'carer', `/care/residents/${h.one("SELECT id FROM residents WHERE id IN (SELECT resident_id FROM v_care_residents WHERE full_name = 'Walter Briggs')").id}`, 390, 800, true);
     console.log(`Pictures: ${out}`);
   }

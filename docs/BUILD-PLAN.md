@@ -190,6 +190,15 @@ In the `paul` repo, except 0.1 and 0.7.
 
 **Left for later:** several homes in one record, with staff kept to their own.
 
+## Phase 8c: Fixed reports
+
+| # | Work | Result |
+| --- | --- | --- |
+| 8c.1 | DoLS register, care plans and reviews, deaths and moves, and beds for the national return: fixed rules, no AI | Done (23 December 2026) |
+| 8c.2 | An incident record: falls, injuries, pressure ulcers, safeguarding concerns, complaints, and who was told | Next |
+| 8c.3 | Reports built on it: notifications log, safeguarding pack, falls and injuries, complaints | After 8c.2. AI stays out of safeguarding records unless the home decides otherwise |
+| 8c.4 | Figures for the CQC's yearly return | After its questions have been read in full |
+
 ## Phase 9: Ready for real residents
 
 | # | Work | Who |

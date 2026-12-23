@@ -137,6 +137,22 @@ A care plan is approved, and a review finished, only by someone with the `sign_o
 
 **Head office** is an eighth role. It sees no resident, no list of residents and no record: only the reports it asked for and the monthly totals. It can never be allowed to use AI.
 
+## Fixed reports
+
+Four reports for the home itself, under **Reports** ([picture](pictures/fixed-report.png)). Each is worked out by plain queries from the record, so the same record always gives the same figures. **No AI is used**, and the AI tools cannot open them.
+
+| Report | Shows | Who may open it |
+| --- | --- | --- |
+| DoLS register | Run out, running out within 42 days, applied for, in force | Owner, manager |
+| Care plans and reviews | Late, due soon, first plans missing, drafts, allergies, resuscitation, consent, authority documents | Owner, manager |
+| Deaths and moves | Who came, left, died or was in hospital, for any dates. The start and the end must add up, or the page says so | Owner, manager |
+| Beds for the monthly national return | Beds, occupied, kept, free and out of use, with no names | Owner, manager, office |
+
+- **All or nothing.** Someone who may not see every resident, or every kind of information in a report, does not get it: half a report would look like a whole one. Head office gets none of them.
+- Each says when it was made, by whom, and the number of the last change in the record. Each table can be downloaded for Excel.
+- Dates follow the home's own clock. Head office's monthly totals follow universal time, so the two can differ for a move within an hour of midnight at a month's end in summer.
+- **Not recorded yet,** and said on the pages: whether the CQC was told, DoLS refusals and conditions, visiting, staff absence and flu vaccination.
+
 ## A home and its group
 
 **Each home has its own Paul.** The registered manager answers for that home's records, so they stay there. Paul refuses to start with two homes in one record, because access is by unit and the nurses of one home would see the residents of the other.

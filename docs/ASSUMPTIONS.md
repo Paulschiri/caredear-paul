@@ -34,6 +34,14 @@ These are guesses about how a home works. A manager or nurse should confirm them
 5. Residents brought in from an earlier record have their first review due after 28 days.
 6. The six to ten weeks in the guide, and the hour for each resident's care plans, are guesses.
 
+## Fixed reports
+
+1. **How often to use each** is a suggestion, except the beds: the national return is due from the 8th to the 14th.
+2. A bed counts as kept when an open admission has that room chosen, whatever stage it is at.
+3. A DoLS renewal is flagged 42 days before the end, like the reminder. The last day itself still counts as in force.
+4. Leaving and dying count on the day in the record, not the day it was typed in. A late entry changes a report for an earlier month.
+5. "Consent to care not recorded as given" includes refused, withdrawn and nothing recorded.
+
 ## Consent and signing
 
 1. An attorney or deputy can decide on care only if their health and welfare document has been seen. One for money can sign the agreement but not consent to care.

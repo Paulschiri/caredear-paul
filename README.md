@@ -30,6 +30,7 @@ The first start builds **Paul's Home**, a made-up home with 47 residents and a m
 | **Care plans** | One for each area of care, with versions, sign-off and assessments |
 | **Monthly reviews** | The month's notes beside the plan, and a reminder when the next one is due |
 | **Consents** | Who may decide, and whether anyone has seen the document that says so |
+| **Fixed reports** | DoLS register, late reviews, deaths and moves, and beds for the monthly national return |
 | **Groups** | Head office asks a home's manager for a report, and gets monthly totals with no names |
 | **Copies** | CSV files for Excel, and a handover sheet for each unit to print |
 

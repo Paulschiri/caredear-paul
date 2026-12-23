@@ -145,7 +145,7 @@ Open <http://localhost:8091> on the same computer and pick who to be. There are 
 | Carer | Writes a note, corrects it, and finds an allergy |
 | Senior | The same, and drafts a change to a care plan |
 | Nurse | Approves a plan, does a monthly review, and assesses a new enquiry |
-| Manager | Moves someone in, moves a room, answers a report request |
+| Manager | Moves someone in, moves a room, answers a report request, prints the DoLS register |
 | Office | Records an enquiry, chases a missing paper, prepares an agreement |
 | Everyone | Reads a printed handover sheet and writes on paper, as if the system were down |
 
@@ -203,7 +203,9 @@ Choose a quiet weekday morning, with the roll-out lead in the building. Not a Fr
 | When | What |
 | --- | --- |
 | Every day, first two weeks | Ten minutes with each shift: what was hard, what was slow |
-| Every week | Late reviews, missing papers, accounts of people who have left |
+| Every week | Open **Reports**: the DoLS register, and care plans and reviews. Then missing papers, and accounts of people who have left |
+| 8th to 14th of each month | **Beds for the monthly national return**: copy the figures into Capacity Tracker, and add what Paul does not hold |
+| Start of each month | **Deaths and moves** for the month before. Check that the CQC was told of each death that has to be notified |
 | Four weeks | Did it do what step 1 asked for? Carry on, change something, or go back |
 | Every month | Restore a backup. Run `npm run verify D:\Paul\elm-lodge\server` in the `paul` folder, to check that nobody has changed the record behind Paul's back |
 | Every new version | Read what changed, try it on the practice home, then update. The safety officer agrees first |

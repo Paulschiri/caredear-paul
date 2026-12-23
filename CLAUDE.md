@@ -12,6 +12,7 @@ Caredear Paul is Paul (`../paul`, the general CRM engine) plus a care module. Re
 - AI is off by default and by name: only the registered manager and people they allow. No role brings it, no page may need it, and the README keeps it low-key.
 - The home that uses the software is responsible for its safe use (docs/SAFETY.md). Do not write anything that says the project approves it for care.
 - One home has one Paul. Head office gets reports and totals, never residents' records or AI. A second home in one record is refused until staff can be kept to their own.
+- Fixed reports (module/domain/fixed.mjs) are plain queries: never AI, all or nothing, and they must add up. Check a new figure by hand in test/fixed.test.mjs.
 - docs/ROLLOUT.md must work as written: test/setup.test.mjs follows it.
 - Use only made-up residents, and example.com addresses. Never use real personal data in this repo.
 - Keep dependencies few; justify each new one.

@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Reports: what head office asked for, what the registered manager answered, and the month's totals with no names.
+// Reports: the home's own fixed reports, what head office asked for, what the registered manager answered, and the month's totals with no names.
+
+import { FIXED } from '../domain/fixed.mjs';
 
 const STATE = { asked: 'waiting', answered: 'answered', declined: 'declined', withdrawn: 'taken back' };
 
 export function reportScreens(ui) {
-  const { html, table, link, render, C, form, fold, area, plan, badge, day } = ui;
+  const { html, table, link, render, C, form, fold, area, plan, badge, day, f, home } = ui;
   const about = (r) => (r.period_from || r.period_to ? `${r.period_from ? day(r.period_from) : 'the start'} to ${r.period_to ? day(r.period_to) : 'now'}` : 'Not given');
 
   function list(ctx) {
@@ -16,7 +18,8 @@ export function reportScreens(ui) {
     return render(ctx, { title: 'Reports', nav: here, body: html`<h1>Reports</h1>
 <p class="muted">${[o.provider?.name, o.region?.name, o.branch?.name].filter(Boolean).join(' › ')}</p>
 <p>Head office does not open residents' records. It asks the registered manager, who decides what to send.</p>
-<section><h2>Asked for</h2>${table(['Report', 'Asked by', 'Needed by', ''], rows.map((r) => [link(`/care/reports/${r.id}`, r.title), r.asked_by, day(r.due_on), badge(STATE[r.status], r.status === 'asked' ? '' : 'closed')]), 'Nothing has been asked for.')}
+${C.fixedReports(u).length ? html`<section><h2>Fixed reports</h2>${table(['Report', 'What it shows', 'How often'], C.fixedReports(u).map((x) => [link(`${here}/home/${x.key}`, x.title), x.about, x.often]))}<p class="muted">The same record always gives the same figures. No AI is used.</p></section>` : ''}
+<section><h2>Asked for by head office</h2>${table(['Report', 'Asked by', 'Needed by', ''], rows.map((r) => [link(`/care/reports/${r.id}`, r.title), r.asked_by, day(r.due_on), badge(STATE[r.status], r.status === 'asked' ? '' : 'closed')]), 'Nothing has been asked for.')}
 ${C.mayAsk(u) ? fold('Ask for a report', form(ctx, here, here, (v) => html`<label>Title <input name="title" value="${v.title ?? ''}" maxlength="120" required></label>
 <label>What you need to know ${area('question', v.question, 4)}</label><label>What it is for ${area('purpose', v.purpose, 2)}</label>
 <div class="inline"><label>From <input type="date" name="period_from" value="${v.period_from ?? ''}"></label><label>To <input type="date" name="period_to" value="${v.period_to ?? ''}"></label><label>Needed by <input type="date" name="due_on" value="${v.due_on ?? ''}" required></label></div>
@@ -36,9 +39,31 @@ ${waiting && C.isManager(u) ? html`<section><h2>Your answer</h2>${form(ctx, `${h
 ${waiting && r.requested_by === u.id ? form(ctx, `${here}/withdraw`, here, () => '', { version: r.version, button: 'Take it back' }) : ''}` });
   }
 
+  // ---------- the home's own fixed reports ----------
+  const cell = (c) => (/^\d{4}-\d\d-\d\d$/.test(c) ? day(c) : String(c));
+  const asked = (ctx) => ({ from: ctx.query.get('from') || null, to: ctx.query.get('to') || null });
+  function fixed(key) {
+    return (ctx) => {
+      const u = ctx.user; const here = `/care/reports/home/${key}`; const r = C.fixedReport(u, key, asked(ctx)); const p = r.period;
+      const file = (t) => `${here}/file?table=${t}${p ? `&from=${p.from}&to=${p.to}` : ''}`;
+      return render(ctx, { title: r.title, nav: u.maySee('reports') ? '/care/reports' : '/care/admissions', body: html`<p class="crumbs">${u.maySee('reports') ? link('/care/reports', 'Reports') : link('/care/admissions', 'Admissions')} ›</p><h1>${r.title}</h1>
+<p><b>${home}</b>${p ? html`, ${day(p.from)} to ${day(p.to)}` : ''}</p>
+${p ? html`<form method="get" action="${here}" class="inline no-print"><label>From <input type="date" name="from" value="${p.from}" required></label><label>To <input type="date" name="to" value="${p.to}" required></label><button>Show</button></form>` : ''}
+${r.problem ? html`<p class="problem">${r.problem}</p>` : ''}
+<section>${table(['', 'Number'], r.facts, '', { keep: true })}</section>
+${r.tables.map((t) => html`<section><h2>${t.title}</h2>${table(t.cols, t.rows.map((x) => x.cells.map((c, i) => (i === 0 && x.resident_id ? link(`/care/residents/${x.resident_id}`, c) : cell(c)))), 'None.', { keep: true })}${t.rows.length ? html`<p class="no-print">${link(file(t.key), 'Download for Excel')}</p>` : ''}</section>`)}
+${r.notes.map((n) => html`<p class="muted">${n}</p>`)}
+<p class="muted">Made ${f.when(r.made_at)} by ${u.name}, from the record up to change ${r.entry}. Fixed rules, no AI. To print it, use your browser's Print.${r.tables.some((t) => t.rows.some((x) => x.resident_id)) ? ' It names residents: keep it safe, and shred it when you are done.' : ''}</p>` });
+    };
+  }
+  const file = (key) => (ctx) => {
+    const r = C.fixedReport(ctx.user, key, asked(ctx)); const t = r.tables.find((x) => x.key === ctx.query.get('table')); if (!t) throw new ui.NotFound();
+    return { csv: `${key}_${t.key}_${r.period ? `${r.period.from}_to_${r.period.to}` : r.today}.csv`, head: t.cols, rows: t.rows.map((x) => x.cells) };
+  };
+
   return {
     list,
-    get: [['/care/reports', list], ['/care/reports/:id', one]],
+    get: [['/care/reports', list], ['/care/reports/:id', one], ...Object.keys(FIXED).flatMap((k) => [[`/care/reports/home/${k}`, fixed(k)], [`/care/reports/home/${k}/file`, file(k)]])],
     post: [
       ['/care/reports', (u, g) => `/care/reports/${C.askReport(u, g)}`, 'Asked. The registered manager has a task to answer.'],
       ['/care/reports/:id/answer', (u, g, id) => C.answerReport(u, id, g), 'Sent to head office.'],
