@@ -1,0 +1,11 @@
+name,email,role,units,ends_on
+Maeve Orchard,maeve.orchard@example.com,owner,,
+Ruth Calloway,ruth.calloway@example.com,manager,,
+Owen Tarrant,owen.tarrant@example.com,manager,,
+Sade Wilmot,sade.wilmot@example.com,nurse,,
+Piotr Lindqvist,piotr.lindqvist@example.com,senior,Ground floor,
+Hana Birkett,hana.birkett@example.com,carer,Ground floor,
+Leo Ashdown,leo.ashdown@example.com,carer,First floor;Ground floor,
+Nell Fairweather,nell.fairweather@example.com,admin,,
+Gus Merriman,gus.merriman@example.com,finance,,
+Tess Holloway,tess.holloway@example.com,head_office,,

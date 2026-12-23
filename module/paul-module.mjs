@@ -7,6 +7,7 @@ import { createCare, guards } from './domain/index.mjs';
 import { actions } from './ai/actions.mjs';
 import { context, skills } from './ai/skills.mjs';
 import { documents, exports, holdBack } from './copies.mjs';
+import { registeredManager } from './domain/group.mjs';
 import { INFORMATION } from './information.mjs';
 import * as model from './model.mjs';
 import { screens } from './screens/index.mjs';
@@ -25,8 +26,8 @@ export default {
   documents,
   holdBack,
   aiOptIn: true,
-  // No role brings AI. The registered manager, named in config.yaml, decides who may use it.
-  aiManager: { title: 'registered manager', email: (config) => config.care?.registered_manager },
+  // No role brings AI. The home's registered manager, on record as holding that post, decides who may use it.
+  aiManager: { title: 'registered manager', holder: registeredManager },
   actions,
   skills,
   context,

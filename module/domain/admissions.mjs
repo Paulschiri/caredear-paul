@@ -61,6 +61,8 @@ export function admissions(b, docs, plans) {
 
   function newPerson(tx, user, f) {
     const name = need(f.name, 'The person\'s name');
+    const unit = b.homeUnit();
+    if (!unit) throw new Refused('This home is not set up yet: see docs/ROLLOUT.md.');
     const id = newId('cli');
     let slug = slugify(name);
     for (let n = 2; one('SELECT 1 FROM clients WHERE slug = ?', slug); n++) slug = `${slugify(name).slice(0, 52)}-${n}`;
@@ -68,6 +70,7 @@ export function admissions(b, docs, plans) {
     const per = tx.insert('people', { id: newId('per'), full_name: name, phone: null, email: null, care_flag: 'vulnerable' }).id;
     tx.insert('contacts', { id: newId('con'), client_id: id, person_id: per, role_title: 'Resident', subscriber_type: 'individual', is_primary: 1 });
     const res = tx.insert('residents', { id: newId('res'), client_id: id, person_id: per, preferred_name: opt(f.preferred_name), date_of_birth: dateOf(f.date_of_birth, 'Date of birth', { future: false }) }).id;
+    tx.insert('client_units', { client_id: id, org_unit_id: unit.id, from_date: localDate(tx.ms) });
     return { id: res, client_id: id, person_id: per };
   }
 
@@ -81,7 +84,7 @@ export function admissions(b, docs, plans) {
   }
 
   return {
-    STAGES, admission, readiness, decision, preAssessment, agreementOf, signedFor, missing, plansReady, signers,
+    STAGES, newPerson, admission, readiness, decision, preAssessment, agreementOf, signedFor, missing, plansReady, signers,
 
     enquiry(user, f) {
       needChange(user, 'admissions');
@@ -99,7 +102,7 @@ export function admissions(b, docs, plans) {
           if (!one('SELECT 1 FROM contacts WHERE client_id = ? AND person_id = ? AND ended_at IS NULL', r.client_id, per)) tx.insert('contacts', { id: newId('con'), client_id: r.client_id, person_id: per, role_title: need(f.contact_relation, 'Who they are to the person'), subscriber_type: 'individual', is_primary: 0 });
         }
         const w = { id: newId('wki'), pipeline: 'admissions' };
-        tx.insert('work_items', { id: w.id, client_id: r.client_id, item_type: 'deal', pipeline: 'admissions', stage: 'enquiry', title: `Admission: ${again?.full_name ?? opt(f.name)}`, value_minor: money(f.weekly_fee, 'The weekly fee'), due_at: planned ? iso(b.localTime(planned, '11:00')) : null, assigned_to: user.id });
+        tx.insert('work_items', { id: w.id, client_id: r.client_id, org_unit_id: b.homeUnit().id, item_type: 'deal', pipeline: 'admissions', stage: 'enquiry', title: `Admission: ${again?.full_name ?? opt(f.name)}`, value_minor: money(f.weekly_fee, 'The weekly fee'), due_at: planned ? iso(b.localTime(planned, '11:00')) : null, assigned_to: user.id });
         tx.insert('work_item_team', { id: newId('wtm'), work_item_id: w.id, user_id: user.id, role: 'admissions lead', is_lead: 1, from_date: localDate(tx.ms) });
         saveDetails(tx, w, { ...office_details(f), documents_needed: Object.keys(care.documents) });
         return w.id;
@@ -231,7 +234,7 @@ export function admissions(b, docs, plans) {
         const det = { funding: fund, nursing_contribution: d.nursing_contribution || f.nursing_contribution === 'on' || undefined, start_date: start, admission_id: w.id };
         if (!a) {
           a = { id: newId('wki'), pipeline: 'agreements' };
-          tx.insert('work_items', { id: a.id, client_id: w.client_id, item_type: 'agreement', pipeline: 'agreements', stage: 'draft', title: `Agreement: ${r.full_name}`, value_minor: fee, assigned_to: user.id });
+          tx.insert('work_items', { id: a.id, client_id: w.client_id, org_unit_id: b.homeUnit().id, item_type: 'agreement', pipeline: 'agreements', stage: 'draft', title: `Agreement: ${r.full_name}`, value_minor: fee, assigned_to: user.id });
           tx.insert('work_item_team', { id: newId('wtm'), work_item_id: a.id, user_id: user.id, role: 'admissions lead', is_lead: 1, from_date: localDate(tx.ms) });
         }
         saveDetails(tx, a, det, { value_minor: fee, stage: 'signing' });
@@ -335,7 +338,7 @@ export function admissions(b, docs, plans) {
       const doc = saveDocument(a.client_id, { folder: 'agreements', name: `${localDate(clock())}_fee-change.html`, content: docs.fill('fee-change', { home, resident: r.full_name, old_fee: pounds(a.value_minor), weekly_fee: pounds(fee), start_date: day(start), reason, signer: who.name, signer_capacity: who.capacity }) });
       return inTx(user, (tx) => {
         const n = { id: newId('wki'), pipeline: 'agreements' };
-        tx.insert('work_items', { id: n.id, client_id: a.client_id, item_type: 'agreement', pipeline: 'agreements', stage: 'signing', title: `Agreement: ${r.full_name}`, value_minor: fee, assigned_to: user.id });
+        tx.insert('work_items', { id: n.id, client_id: a.client_id, org_unit_id: b.homeUnit().id, item_type: 'agreement', pipeline: 'agreements', stage: 'signing', title: `Agreement: ${r.full_name}`, value_minor: fee, assigned_to: user.id });
         tx.insert('work_item_team', { id: newId('wtm'), work_item_id: n.id, user_id: user.id, role: 'finance', is_lead: 1, from_date: localDate(tx.ms) });
         saveDetails(tx, n, { funding: d.funding, nursing_contribution: d.nursing_contribution, start_date: start, replaces_id: a.id, reason });
         const sig = b.requestSignature(tx, user, { client_id: a.client_id, work_item_id: n.id, file_id: doc.index(tx), title: 'Change to the weekly fee', signer_person_id: who.person_id, signer_capacity: who.capacity, method: 'paper' });

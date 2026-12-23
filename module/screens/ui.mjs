@@ -40,9 +40,10 @@ ${u.maySee('notes') || u.maySee('care') ? html`<p class="${r.allergies && !/^no 
     }
     return html`<div class="plan">${out.map(([k, t]) => html`<div class="${k}">${k === 'gone' ? 'Before: ' : k === 'added' ? 'Now: ' : ''}${t || raw('&nbsp;')}</div>`)}</div>`;
   }
-  // The two people a home names in config.yaml, under care:. A registered manager counts only if they sign in here.
-  const manager = () => one("SELECT display_name name FROM users WHERE lower(email) = lower(?) AND status = 'active'", String(domain.settings.registered_manager ?? ''))?.name ?? null;
-  const officer = () => { const s = domain.settings.safety_officer; return typeof s === 'string' && s.trim() ? s.trim() : null; };
+  // The two people a home must name. A registered manager counts only once they sign in here.
+  const manager = () => nameOf(domain.holder('registered_manager'));
+  const nameOf = (p) => (p ? `${p.holder_name}${p.holder_title ? `, ${p.holder_title}` : ''}` : null);
+  const officer = () => nameOf(domain.holder('clinical_safety_officer'));
   const notNamed = () => [manager() ? null : 'registered manager', officer() ? null : 'clinical safety officer'].filter(Boolean);
-  return { ...kit, manager, officer, notNamed, home: config.business?.name ?? 'This home', C: domain, day, age, form, fold, area, when, plan, badge, due, who, options, compare, select };
+  return { ...kit, manager, officer, nameOf, notNamed, home: config.business?.name ?? 'This home', C: domain, day, age, form, fold, area, when, plan, badge, due, who, options, compare, select };
 }

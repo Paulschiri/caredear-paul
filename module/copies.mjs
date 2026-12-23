@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // CSV copies and the printed handover sheet, written by Paul's own worker into the shared folder.
 //   exports/office/   for the manager, office and finance. No clinical facts: file permissions are set on folders.
+//   exports/group/    monthly totals for head office, with no names and no ids of people.
 //   exports/care/     health records, for the manager and nurses. A home can turn these off (config.yaml copies).
 //   exports/care/handover/<unit>.md   to print, for when the system or the power is down.
 
 import { readFileSync } from 'node:fs';
+import { totalsSql } from './domain/group.mjs';
 
 const PACK = JSON.parse(readFileSync(new URL('./packs/care.json', import.meta.url), 'utf8')).care;
 const LIVING = "('resident', 'in_hospital')";
@@ -31,6 +33,8 @@ export const exports = [
     sql: `SELECT w.id agreement_id, v.full_name, v.room, w.stage, w.value_minor weekly_fee_minor, w.details_json ->> 'funding' funding, w.details_json ->> 'start_date' start_date, w.details_json ->> 'end_date' end_date
       FROM work_items w JOIN v_care_residents v ON v.client_id = w.client_id WHERE w.pipeline = 'agreements' ORDER BY w.id` },
   { name: 'office/contacts.csv', info: 'admissions', cols: ['contact_id', 'resident', 'name', 'role_title', 'phone', 'email', 'is_primary'], sql: `${FAMILY} ORDER BY k.id` },
+
+  { name: 'group/home_totals.csv', info: 'reports', cols: ['home_code', 'home', 'region', 'company', 'month', 'measure', 'value', 'whole_month'], sql: ({ from }) => totalsSql(from) },
 
   { name: 'care/residents.csv', info: 'care', cols: ['resident_id', 'full_name', 'preferred_name', 'status', 'unit', 'room', 'date_of_birth', 'nhs_number', 'allergies', 'resuscitation', 'moved_in'],
     sql: `SELECT resident_id, full_name, preferred_name, status, unit, room, date_of_birth, ${NHS} nhs_number, allergies, resuscitation, substr(first_moved_in, 1, 10) moved_in FROM v_care_residents ORDER BY resident_id` },

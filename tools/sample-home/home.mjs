@@ -27,17 +27,27 @@ export function setUp({ app, rng, staff, residents }) {
   const sys = (fn) => app.writer.transaction({ kind: 'system', id: 'sys_import' }, fn);
 
   sys((tx) => {
-    for (const u of HOME.units) ids.teams[u.id] = tx.insert('teams', { id: id('tem'), name: u.name, team_kind: 'team' }).id;
-    ids.teams.nurses = tx.insert('teams', { id: id('tem'), name: 'Nurses', team_kind: 'team' }).id;
+    const site = tx.insert('sites', { id: id('sit'), site_kind: 'premises', label: HOME.name, line1: HOME.address[0], town: HOME.address[1], postcode: HOME.address[2] }).id;
+    // The company, its region and this home. Other homes of the company would each have their own Paul.
+    const unit = (kind, code, name, parent, extra = {}) => { const o = tx.insert('org_units', { id: id('org'), unit_kind: kind, code, name, ...extra }).id; if (parent) tx.insert('org_unit_parents', { org_unit_id: o, parent_id: parent, from_date: MIGRATION_DAY }); return o; };
+    ids.company = unit('provider', 'PAULS-CARE', "Paul's Home Care Ltd (fictional)"); ids.region = unit('region', 'TEST-NORTH', 'North', ids.company);
+    ids.org = unit('branch', 'PAULS-HOME', HOME.name, ids.region, { site_id: site, details_json: JSON.stringify({ cqc_location: HOME.cqc_location_id }) });
+    for (const u of HOME.units) ids.teams[u.id] = tx.insert('teams', { id: id('tem'), org_unit_id: ids.org, name: u.name, team_kind: 'team' }).id;
+    ids.teams.nurses = tx.insert('teams', { id: id('tem'), org_unit_id: ids.org, name: 'Nurses', team_kind: 'team' }).id;
     const user = (key, name, role, extra = {}) => { ids.users[key] = tx.insert('users', { id: id('usr'), email: emailOf(name), display_name: name, role, status: 'active', all_clients: ['owner', 'manager', 'admin', 'finance'].includes(role) ? 1 : 0, ...extra }).id; };
     user('owner', 'Helen Ainsworth', 'owner');
     user('finance', 'Gillian Frost', 'finance');
+    user('quality', 'Imogen Hartley', 'head_office');
     for (const s of staff.filter((x) => ROLE[x.role])) {
       user(s.account, s.name, ROLE[s.role], s.account_ends ? { ends_at: iso(atLocal(s.account_ends, 23, 59)) } : {});
       const teams = s.role === 'nurse' ? ['nurses'] : s.unit ? [s.unit] : [];
       for (const t of teams) tx.insert('team_members', { team_id: ids.teams[t], user_id: ids.users[s.account], from_date: s.start_date > MIGRATION_DAY ? MIGRATION_DAY : s.start_date });
     }
-    const site = tx.insert('sites', { id: id('sit'), site_kind: 'premises', label: HOME.name, line1: HOME.address[0], town: HOME.address[1], postcode: HOME.address[2] }).id;
+    const post = (unitId, name, holder, extra = {}) => tx.insert('post_holders', { id: id('pst'), org_unit_id: unitId, post: name, holder_name: holder, from_date: MIGRATION_DAY, ...extra });
+    const boss = staff.find((s) => s.role === 'manager');
+    post(ids.org, 'registered_manager', boss.name, { user_id: ids.users[boss.account] });
+    post(ids.org, 'clinical_safety_officer', 'Helen Marsh', { holder_title: 'registered nurse' });
+    post(ids.company, 'nominated_individual', 'Helen Ainsworth', { user_id: ids.users.owner }); post(ids.company, 'quality_lead', 'Imogen Hartley', { user_id: ids.users.quality });
     for (const u of HOME.units) for (let n = u.rooms[0]; n <= u.rooms[1]; n++) ids.rooms[n] = tx.insert('assets', { id: id('ast'), site_id: site, asset_kind: 'room', label: `Room ${n}`, details_json: JSON.stringify({ unit_team_id: ids.teams[u.id] }) }).id;
     ids.site = site;
     // People several residents share: one row each.
@@ -58,6 +68,7 @@ export function setUp({ app, rng, staff, residents }) {
       const client = id('cli'); const slug = slugify(r.name);
       tx.insert('clients', { id: client, client_kind: 'person', slug, name: r.name, folder_name: `${slug}_${client.slice(-6).toLowerCase()}`, relationship: 'customer', lifecycle_stage: 'active', owner_user_id: ids.users[lead.account], metadata_json: '{}' });
       const person = tx.insert('people', { id: id('per'), full_name: r.name, care_flag: 'vulnerable' }).id;
+      tx.insert('client_units', { client_id: client, org_unit_id: ids.org, from_date: r.admitted });
       tx.insert('contacts', { id: id('con'), client_id: client, person_id: person, role_title: 'Resident', subscriber_type: 'individual', is_primary: 1 });
       const res = tx.insert('residents', { id: id('res'), client_id: client, person_id: person, preferred_name: r.preferred, date_of_birth: r.dob, nhs_number: r.nhs.replace(/ /g, ''), allergies: r.allergies.join(', '), resuscitation: r.dnacpr ? 'do_not_attempt' : r.respect ? 'attempt' : 'not_recorded', status: 'resident' }).id;
       ids.residents[r.id] = { id: res, client, person };
@@ -105,7 +116,7 @@ export function setUp({ app, rng, staff, residents }) {
 
       // The agreement in force. The signed paper stays in the filing cabinet, so there is no signature request.
       const fee = rng.int(FEES[r.type][0] / 10, FEES[r.type][1] / 10) * 1000;
-      const agreement = tx.insert('work_items', { id: id('wki'), client_id: client, item_type: 'agreement', pipeline: 'agreements', stage: 'in_force', title: `Agreement: ${r.name}`, value_minor: fee, assigned_to: ids.users.finance, details_json: JSON.stringify({ funding, ...(fnc ? { nursing_contribution: true } : {}), start_date: r.admitted }) }).id;
+      const agreement = tx.insert('work_items', { id: id('wki'), client_id: client, org_unit_id: ids.org, item_type: 'agreement', pipeline: 'agreements', stage: 'in_force', title: `Agreement: ${r.name}`, value_minor: fee, assigned_to: ids.users.finance, details_json: JSON.stringify({ funding, ...(fnc ? { nursing_contribution: true } : {}), start_date: r.admitted }) }).id;
       tx.insert('work_item_team', { id: id('wtm'), work_item_id: agreement, user_id: ids.users.finance, role: 'finance', is_lead: 1, from_date: r.admitted });
     });
   });

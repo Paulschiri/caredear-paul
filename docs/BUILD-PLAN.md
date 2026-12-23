@@ -178,6 +178,18 @@ In the `paul` repo, except 0.1 and 0.7.
 
 **Result:** prepared. 8.1 and 8.3 to 8.8 are done, though the GitHub tests can only run once the projects are there. 8.2 is built: Paul connects to eSignKit, tested against its real API code on one computer, not yet against the live service. `test/walkthrough` follows the [walk-through](WALKTHROUGH.md), and `test/signing` signs through the made-up service.
 
+## Phase 8b: Groups and roll-out (done 23 December 2026)
+
+| # | Work | Result |
+| --- | --- | --- |
+| 8b.1 | The company, regions, homes and dated posts in the record | Done (Paul v0.17) |
+| 8b.2 | Reports that head office asks for and the registered manager answers | Done |
+| 8b.3 | Monthly totals with no names, and a tool that joins several homes | Done |
+| 8b.4 | A tool that sets up a new home from four files | Done |
+| 8b.5 | [A roll-out guide](ROLLOUT.md) for a home and a group | Written, and tried on a made-up home |
+
+**Left for later:** several homes in one record, with staff kept to their own.
+
 ## Phase 9: Ready for real residents
 
 | # | Work | Who |
@@ -188,6 +200,7 @@ In the `paul` repo, except 0.1 and 0.7.
 | 9.4 | Data protection assessment template | The maintainer, with the home |
 | 9.5 | Outside security test | A specialist |
 | 9.6 | Install guide for a UK cloud server and for a mini PC | Build |
+| 9.8 | Sign-in tried with Microsoft 365, which may not confirm that an email is verified | Build |
 | 9.7 | Support, updates and what happens if the maintainer is unavailable | The maintainer |
 
 **Exit test:** the restore drill meets an agreed time, no high-risk hazard or security finding is open, and the named people have signed.
@@ -222,4 +235,5 @@ In likely order: incidents, fluid and food charts, alerts, medicines import, gro
 | Signing service | Decided 23 Dec 2026 | eSignKit |
 | Who answers for clinical safety | Decided 23 Dec 2026 | The home that uses it, which names its own officer. The project publishes code and supplies no product |
 | Who may use AI | Decided 23 Dec 2026 | Only the registered manager and people they allow by name |
+| Homes in a group | Decided 23 Dec 2026 | Each has its own Paul. Head office asks the registered manager for reports and works from totals |
 | Whether anyone will supply it to a home, and so take on the maker's side of safety | Before a pilot | Take advice first |

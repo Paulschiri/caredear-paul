@@ -253,6 +253,7 @@ Also:
 | `admissions` | Enquiries, visits and admission decisions |
 | `consents` | Consents and who has legal authority |
 | `agreements` | Resident agreements and fees |
+| `reports` | Reports head office asks for, and monthly totals with no names |
 
 ## What the care pack sets
 

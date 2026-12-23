@@ -8,7 +8,7 @@ Status: built for the first release, with made-up residents only. What was assum
 
 - **One database file is the record.** SQLite, on the home's own server or cloud account, written only by the Paul server.
 - **CSV and markdown copies** are generated for people, Excel and the home's AI. They are never the record.
-- **Most of it is reused.** Care adds 8 tables. Paul gained 1 general table, for signatures.
+- **Most of it is reused.** Care adds 8 tables. Paul gained general tables for signatures, for who may use AI, and for the company, its homes and report requests.
 - **Nothing in the care record is overwritten.** Notes, assessments and care plan versions are added to, never edited.
 - **AI is optional, off by default and by name.** Nothing needs it. Only the registered manager and people they allow can use it, and every draft waits for a person to approve.
 
@@ -135,12 +135,30 @@ A care plan is approved, and a review finished, only by someone with the `sign_o
 
 **AI is not in this table, because no role has it.** The registered manager allows people by name.
 
+**Head office** is an eighth role. It sees no resident, no list of residents and no record: only the reports it asked for and the monthly totals. It can never be allowed to use AI.
+
+## A home and its group
+
+**Each home has its own Paul.** The registered manager answers for that home's records, so they stay there. Paul refuses to start with two homes in one record, because access is by unit and the nurses of one home would see the residents of the other.
+
+| In the record | Holds |
+| --- | --- |
+| `org_units`, `org_unit_parents` | The company, its regions and the home, each with a code that never changes. Where a unit belongs is dated, so a change of region leaves past figures alone |
+| `post_holders` | Registered manager, clinical safety officer, nominated individual, regional manager, head of quality, data protection lead: who, and from when to when |
+| `client_units` | Which home looks after each resident, with dates |
+| `report_requests` | What head office asked, why, and the manager's answer. The question never changes, and an answer is given once |
+| `user_unit_access` | **Not used yet.** What someone may see of a region or home, totals or records, once several homes can share a record |
+
+- **Reports:** head office asks, and only the registered manager answers, declines, or gets help with it.
+- **Totals:** `exports/group/home_totals.csv` holds counts by month. `tools/group-totals.mjs` joins the files of several homes for head office's own spreadsheet.
+- **To put several homes in one record later:** clinical teams, room lists, tasks, copies and `all_clients` accounts all have to be cut down to the home first. The tables are ready for it.
+
 ## AI rules
 
 Paul hides sensitive notes from AI. In care, nearly everything is sensitive, so hiding it all would make AI useless, and showing it all would be wrong.
 
 1. **Off by default.** The home turns it on, after its own data protection assessment and with an AI account the home controls. The sample home has it on.
-2. **By name, not by role.** Only the registered manager named in `config.yaml` can use it, and only they allow others: one person at a time, with a reason and an end date, to ask or also to draft. Not even the owner has it otherwise.
+2. **By name, not by role.** Only the person on record as registered manager can use it, and only they allow others: one person at a time, with a reason and an end date, to ask or also to draft. Not even the owner has it otherwise.
 3. **Separate views** (`v_ai_care_*`), cut down to the residents and information the person asking may see.
 4. **Drafts only,** of four kinds: an admission pack, a review summary, a plan change, and a letter about missing papers.
 5. **Every point has a source.** Each line of a review names the record it came from. The server refuses a draft that names a record which does not exist, belongs to another resident or has been corrected. It cannot tell whether the sentence is true, so the nurse sees the source beside it.
@@ -179,13 +197,14 @@ The care repo pins an exact Paul in `paul.json`. A care home then gets a care-fo
 | --- | --- | --- |
 | CP1 | SQLite is the record; CSV and markdown are copies | Several servers must write to one record |
 | CP2 | Reuse Paul's tables first; add a table only where the rules differ | — |
-| CP3 | A home is a site, and a provider is one database | A provider's homes must be legally or technically separate |
+| CP3 | One home, one record (changed 23 December: it was one record for the whole company). The company and region are held in each home, and codes join the totals | A group needs staff to work across homes in one record |
 | CP4 | Care entries, assessments and plan versions are append-only. Redaction blanks the words once and keeps the fingerprint | — |
 | CP5 | A review is a check, so Paul's deadline rules work unchanged | Reviews need their own workflow for each area of care |
 | CP6 | Online only in the first release | Pilot homes lose Wi-Fi often enough to matter |
 | CP7 | No medicines. The home's medicines system stays in charge | A partner and a safety case exist |
 | CP8 | Paper signing always works; services are plugins | — |
 | CP9 | Two repos, with Paul pinned to a release | Changes always land in both together |
+| CP11 | Head office gets totals and answers, never residents' records or AI | The company needs a named route for safeguarding |
 | CP10 | Made-up residents only until the safety work (phase 9) is done | — |
 
 ## Not in the first release

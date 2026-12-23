@@ -23,7 +23,7 @@ const read = (f) => parse(readFileSync(join(dir, f), 'utf8'));
 const files = (sub) => readdirSync(join(dir, sub)).sort();
 
 test('the copies are the ones in the design, and Paul\'s general copies are held back', () => {
-  assert.deepEqual(readdirSync(dir).sort(), ['_manifest.json', 'care', 'office']);
+  assert.deepEqual(readdirSync(dir).sort(), ['_manifest.json', 'care', 'group', 'office']);
   assert.deepEqual(files('office'), ['admissions.csv', 'agreements.csv', 'contacts.csv', 'documents_missing.csv', 'occupancy.csv']);
   assert.deepEqual(files('care'), ['assessments.csv', 'care_entries_2026-11.csv', 'care_entries_2026-12.csv', 'care_plans_current.csv', 'family_contacts.csv', 'handover', 'residents.csv', 'reviews_due.csv'].sort());
   assert.deepEqual(files('care/handover'), ['oak.md', 'rowan.md', 'willow.md']);

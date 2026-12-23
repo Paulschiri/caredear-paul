@@ -50,11 +50,7 @@ pack: care
 workspace: ../workspace
 modules: ["${/^[a-z]:/i.test(module) ? module : module.startsWith('.') ? module : `./${module}`}"]
 
-# The home names two people. The registered manager is one of the accounts here, and alone decides who may use AI.
-# The clinical safety officer is a registered clinician, trained in clinical risk, who answers for safe use (docs/SAFETY.md).
 care:
-  registered_manager: ${emailOf(staff.find((s) => s.role === 'manager').name)}
-  safety_officer: "Helen Marsh, registered nurse"
   # Which team sees every resident, and who besides the nurses may approve plans (a manager who is a registered nurse).
   clinical_team: Nurses
   sign_off: ["${emailOf(staff.find((s) => s.role === 'deputy').name)}"]
@@ -84,6 +80,11 @@ const events = [...dayEvents({ sim, residents, staff }), ...admissionEvents({ st
 for (let d = GO_LIVE; d <= TODAY; d = addDays(d, 1)) events.push({ ms: atLocal(d, 5, 0), rules: true });
 // The manager allows one nurse to use AI, for the monthly reviews. Nobody else has it.
 events.push({ ms: atLocal(addDays(GO_LIVE, 1), 10, 0), who: staff.find((s) => s.role === 'manager').account, run: (_C, u) => app.aiAccess.allow(u, { user_id: one("SELECT id FROM users WHERE display_name = 'Daniel Lewis'").id, level: 'draft', reason: 'Drafting monthly reviews', days: '90' }) });
+// Head office asks for two reports. The registered manager has answered one, and the other waits.
+const manager = staff.find((s) => s.role === 'manager').account;
+events.push({ ms: atLocal('2026-12-01', 9, 30), who: 'quality', run: (C, u) => { x.asked = C.askReport(u, { title: 'First month on the new record', question: 'How complete are the daily notes, and what do staff find hard?', purpose: 'Deciding whether other homes should follow', period_from: GO_LIVE, period_to: '2026-11-30', due_on: '2026-12-04' }); } });
+events.push({ ms: atLocal('2026-12-03', 15, 0), who: manager, run: (C, u) => C.answerReport(u, x.asked, { answer: 'Every resident has notes for every day since we started.\n\nTwo things are hard: finding a quiet tablet at handover, and remembering to correct a note rather than write a second one. We have added both to the shift briefing.', names: 'no', checked: 'on', version: '1' }) });
+events.push({ ms: atLocal('2026-12-10', 11, 0), who: 'quality', run: (C, u) => C.askReport(u, { title: 'Late reviews', question: 'How many monthly reviews are late, and what is the plan to catch up?', purpose: 'Quality meeting on 18 December', due_on: '2026-12-16' }) });
 // The leaver's account closes at the end of her last day.
 const leaver = staff.find((s) => s.status === 'left');
 events.push({ ms: atLocal(leaver.left_date, 20, 30), who: staff.find((s) => s.role === 'manager').account, run: (_C, u) => x.kit.inTx(u, (tx) => {

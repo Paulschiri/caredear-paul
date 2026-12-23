@@ -11,7 +11,7 @@ let h; const who = {};
 before(async () => {
   h = await sampleHome();
   const by = (role, unit) => h.one(`SELECT u.id FROM users u ${unit ? 'JOIN team_members m ON m.user_id = u.id AND m.to_date IS NULL JOIN teams t ON t.id = m.team_id AND t.name = ?' : ''} WHERE u.role = ? AND u.status = 'active' ORDER BY u.id LIMIT 1`, ...(unit ? [unit] : []), role).id;
-  Object.assign(who, { owner: by('owner'), manager: h.user('Fatima Iqbal'), deputy: h.user('Nadia Varghese'), nurse: by('nurse'), senior: by('senior', 'Oak'), carer: by('carer', 'Oak'), admin: by('admin'), finance: by('finance') });
+  Object.assign(who, { owner: by('owner'), manager: h.user('Fatima Iqbal'), deputy: h.user('Nadia Varghese'), nurse: by('nurse'), senior: by('senior', 'Oak'), carer: by('carer', 'Oak'), admin: by('admin'), finance: by('finance'), head_office: by('head_office') });
 });
 after(() => h?.close());
 
@@ -19,11 +19,11 @@ const EVERY = () => {
   const r = (n) => h.resident(n).resident_id; const ids = { oak: r('Kenneth Ashworth'), willow: r('Harold Bainbridge'), new: r('Hyacinth Campbell'), died: r('Edna Whitfield') };
   const residents = Object.values(ids).flatMap((id) => ['', '/notes', '/note', '/family', '/move', '/plan', '/assessments', '/review', '/consents'].map((x) => `/care/residents/${id}${x}`));
   const pick = (sql) => h.all(sql).map((x) => Object.values(x)[0]);
-  return ['/care', '/care/reviews', '/care/admissions', '/care/admissions/new', '/care/agreements', ...residents, ...pick('SELECT id FROM teams').map((x) => `/care/units/${x}`), ...pick('SELECT admission_id FROM v_care_admissions').flatMap((x) => [`/care/admissions/${x}`, `/care/admissions/${x}/assess`, `/care/admissions/${x}/plans`]),
+  return ['/care', '/care/reviews', '/care/admissions', '/care/admissions/new', '/care/agreements', '/care/reports', '/care/safety', ...pick('SELECT id FROM report_requests').map((x) => `/care/reports/${x}`), ...residents, ...pick('SELECT id FROM teams').map((x) => `/care/units/${x}`), ...pick('SELECT admission_id FROM v_care_admissions').flatMap((x) => [`/care/admissions/${x}`, `/care/admissions/${x}/assess`, `/care/admissions/${x}/plans`]),
     ...pick("SELECT id FROM work_items WHERE pipeline = 'agreements' ORDER BY created_at DESC LIMIT 6").map((x) => `/care/agreements/${x}`), ...pick('SELECT id FROM care_plan_versions ORDER BY id DESC LIMIT 4').map((x) => `/care/versions/${x}`), ...pick('SELECT id FROM care_plans ORDER BY id LIMIT 3').map((x) => `/care/plans/${x}`), ...pick("SELECT id FROM files WHERE source = 'server'").map((x) => `/care/documents/${x}`), ...pick("SELECT id FROM care_entries WHERE kind = 'daily_note' ORDER BY id DESC LIMIT 3").map((x) => `/care/entries/${x}/correct`)];
 };
 const reached = {};
-for (const role of ['owner', 'manager', 'deputy', 'nurse', 'senior', 'carer', 'admin', 'finance']) {
+for (const role of ['owner', 'manager', 'deputy', 'nurse', 'senior', 'carer', 'admin', 'finance', 'head_office']) {
   test(`${role}: no page breaks, and every link on a page they can open leads somewhere`, async () => {
     const b = await signIn(h.base, who[role]); const seen = new Map(); reached[role] = seen;
     for (const p of EVERY()) seen.set(p, await b.open(p));
@@ -41,6 +41,13 @@ test('what each role can open is what the design says', () => {
   assert.equal(s('admin', adm), 200); for (const p of [`${oak}/notes`, `${oak}/plan`, `${oak}/assessments`, '/care/reviews']) assert.equal(s('admin', p), 404, `admin ${p}`);
   assert.equal(s('finance', oak), 200); assert.equal(s('finance', '/care/agreements'), 200); for (const p of [`${oak}/notes`, `${oak}/plan`, `${oak}/family`, `${oak}/consents`, adm]) assert.equal(s('finance', p), 404, `finance ${p}`);
   assert.equal(s('manager', `${oak}/review`), 403); assert.equal(s('deputy', `${oak}/review`), 200);
+});
+test('head office reaches the reports and nothing about a resident', () => {
+  const open = [...reached.head_office.entries()].filter(([, p]) => p.status === 200).map(([p]) => p);
+  assert.deepEqual(open.filter((p) => !p.startsWith('/care/reports')).sort(), ['/care', '/care/safety']);
+  const words = open.map((p) => reached.head_office.get(p).words).join(' ');
+  for (const r of h.all('SELECT full_name n FROM v_care_residents')) assert.ok(!words.includes(r.n), `${r.n} is named to head office`);
+  for (const role of ['nurse', 'senior', 'carer', 'admin', 'finance']) assert.equal(reached[role].get('/care/reports').status, 404, role);
 });
 test('the words stay where they belong: no fees for carers and nurses, no care for the office and finance', () => {
   const words = (role) => [...reached[role].values()].filter((p) => p.status === 200).map((p) => p.words).join(' ');
@@ -66,5 +73,5 @@ test('typing an address with a form is refused as well', async () => {
 });
 
 test('everyone can read who is responsible for safe use, and every page says it is the home', async () => {
-  for (const r of ['carer', 'finance', 'manager']) { const b = await signIn(h.base, who[r]); const p = await b.open('/care/safety'); assert.match(p.words, /Paul's Home is responsible for the safe use/, r); assert.match(p.words, /Fatima Iqbal/); assert.match(p.words, /Helen Marsh/); assert.match((await b.open('/care')).words, /The home that uses it is responsible/); }
+  for (const r of ['carer', 'finance', 'manager']) { const b = await signIn(h.base, who[r]); const p = await b.open('/care/safety'); assert.match(p.words, /Paul's Home Care Ltd \(fictional\), which runs Paul's Home, is responsible for the safe use/, r); assert.match(p.words, /Fatima Iqbal/); assert.match(p.words, /Helen Marsh/); assert.match((await b.open('/care')).words, /The home that uses it is responsible/); }
 });

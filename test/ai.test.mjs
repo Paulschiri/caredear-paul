@@ -148,15 +148,16 @@ test('only the registered manager and the people they allow by name may use AI',
     const at = async (name) => { const t = createKey(x.app.writer, x.app.userContext(x.user(name)), { label: 'x', clock: () => x.t.now }).token; const r = await (await fetch(`${x.base}/mcp`, { method: 'POST', headers: { authorization: `Bearer ${t}`, 'content-type': 'application/json' }, body: '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' })).json(); return r.error?.message ?? r.result.tools.map((k) => k.name); };
     assert.ok((await at('Fatima Iqbal')).includes('run_query')); assert.ok((await at('Daniel Lewis')).includes('propose'), 'allowed for the monthly reviews');
     const owner = x.one("SELECT display_name n FROM users WHERE role = 'owner'").n;
-    for (const n of [owner, 'Nadia Varghese', 'Jake Okafor', 'Gillian Frost']) assert.match(await at(n), /may not use AI here\. The registered manager decides/, n);
+    for (const n of [owner, 'Nadia Varghese', 'Jake Okafor', 'Gillian Frost', 'Imogen Hartley']) assert.match(await at(n), /may not use AI here\. The registered manager decides/, n);
     const nadia = await signIn(x.base, x.user('Nadia Varghese')); assert.doesNotMatch((await nadia.open('/care')).words, /Proposals/);
     const fatima = await signIn(x.base, x.user('Fatima Iqbal')); assert.ok((await fatima.open('/proposals')).links.includes('/admin/ai/people'));
     const page = await fatima.open('/admin/ai/people'); assert.match(page.words, /Drafting monthly reviews/);
     const done = await fatima.fill('/admin/ai/people', '/admin/ai/people', { user_id: x.user('Jake Okafor'), level: 'read', reason: 'Occupancy report', days: '30' }); assert.equal(done.flash, 'Allowed.', done.problem);
     const jake = await at('Jake Okafor'); assert.ok(jake.includes('run_query') && !jake.includes('propose'), 'to ask, not to draft');
   } finally { await x.close(); }
-  const none = await sampleHome({ workspace: false, config: (c) => c.replace(/^ {2}registered_manager:.*$/m, '') });
+  const none = await sampleHome({ workspace: false });
   try {
+    none.app.writer.transaction({ kind: 'system', id: 'sys_test' }, (tx) => tx.update('post_holders', none.one("SELECT id FROM post_holders WHERE post = 'registered_manager'").id, { to_date: '2026-12-12' }));
     const t = createKey(none.app.writer, none.app.userContext(none.user('Fatima Iqbal')), { label: 'x', clock: () => none.t.now }).token;
     assert.equal((await fetch(`${none.base}/mcp`, { method: 'POST', headers: { authorization: `Bearer ${t}`, 'content-type': 'application/json' }, body: '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' })).status, 403, 'nobody named: off for everyone');
     const m = await signIn(none.base, none.user('Fatima Iqbal')); assert.match((await m.open('/care')).words, /has not named its registered manager yet/); assert.match((await m.open('/care/safety')).words, /Not named yet/);

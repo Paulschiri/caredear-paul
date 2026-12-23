@@ -16,7 +16,7 @@ const ok = (r) => { assert.ok(!r.problem, r.problem); assert.equal(r.status, 200
 
 test('the words in the guide are the words on the pages', async () => {
   const carer = await signIn(h.base, h.one("SELECT u.id FROM users u JOIN team_members m ON m.user_id = u.id JOIN teams t ON t.id = m.team_id WHERE t.name = 'Oak' AND u.role = 'carer' AND u.status = 'active' LIMIT 1").id);
-  const res = `/care/residents/${h.resident('Walter Briggs').resident_id}`; const page = await carer.open(res); const all = [page, await nurse.open('/care/reviews'), await nurse.open('/proposals')].map((p) => p.words).join(' ');
+  const res = `/care/residents/${h.resident('Walter Briggs').resident_id}`; await carer.fill(`${res}/note`, `${res}/note`, { text: 'Read the paper after breakfast.' }); const page = await carer.open(res); const all = [page, await nurse.open('/care/reviews'), await nurse.open('/proposals')].map((p) => p.words).join(' ');
   for (const w of ['Write a note', 'Correct this', 'Sign out', 'Reviews', 'Admissions', 'Connect your AI assistant', 'Proposals']) { assert.ok(guide.includes(`**${w}**`), `guide: ${w}`); assert.ok(all.toLowerCase().includes(w.toLowerCase()), `pages: ${w}`); }
 });
 test('part 2: Kenneth\'s two drafts are decided and his review is finished', async () => {

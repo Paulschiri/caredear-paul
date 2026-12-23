@@ -20,14 +20,18 @@ export async function smallHome({ extra = '', start = START, serve = false } = {
   writeFileSync(join(dir, 'config.yaml'), `business: { name: "Test Home", timezone: Europe/London }\npack: care\nworkspace: ../workspace\nmodules: ["${join(ROOT, 'module').replaceAll('\\', '/')}"]\ncare: { clinical_team: Nurses, sign_off: ["deputy@example.com"] }\n${rolesYaml()}\n${extra}\n`);
   const t = { now: start };
   const app = await openApp({ dir, clock: () => t.now, devSignIn: serve, workers: true, projectorOptions: { debounceMs: 5 }, log: () => {} });
-  const people = [['owner', 'owner', 1], ['manager', 'manager', 1], ['deputy', 'manager', 1], ['nurse', 'nurse', 0, 'Nurses'], ['senior', 'senior', 0, 'Oak'], ['carer', 'carer', 0, 'Oak'], ['carer2', 'carer', 0, 'Willow'], ['admin', 'admin', 1], ['finance', 'finance', 1]];
+  const people = [['owner', 'owner', 1], ['quality', 'head_office', 0], ['manager', 'manager', 1], ['deputy', 'manager', 1], ['nurse', 'nurse', 0, 'Nurses'], ['senior', 'senior', 0, 'Oak'], ['carer', 'carer', 0, 'Oak'], ['carer2', 'carer', 0, 'Willow'], ['admin', 'admin', 1], ['finance', 'finance', 1]];
   app.writer.transaction({ kind: 'system', id: 'sys_test' }, (tx) => {
-    for (const n of ['Oak', 'Willow', 'Nurses']) tx.insert('teams', { id: `tem_${n}`, name: n });
+    tx.insert('sites', { id: 'sit_home', site_kind: 'premises', label: 'Test Home', line1: '1 Garden Lane', town: 'Testbury', postcode: 'TE5 7AA' });
+    for (const [id, unit_kind, code, name] of [['co', 'provider', 'TEST-CO', 'Test Care Ltd'], ['north', 'region', 'NORTH', 'North'], ['home', 'branch', 'TEST-HOME', 'Test Home']]) tx.insert('org_units', { id: `org_${id}`, unit_kind, code, name, site_id: id === 'home' ? 'sit_home' : null });
+    for (const [a, z] of [['north', 'co'], ['home', 'north']]) tx.insert('org_unit_parents', { org_unit_id: `org_${a}`, parent_id: `org_${z}`, from_date: '2026-11-01' });
+    for (const n of ['Oak', 'Willow', 'Nurses']) tx.insert('teams', { id: `tem_${n}`, org_unit_id: 'org_home', name: n });
     for (const [id, role, all, team] of people) {
       tx.insert('users', { id: `usr_${id}`, email: `${id}@example.com`, display_name: `Test ${id}`, role, status: 'active', all_clients: all });
       if (team) tx.insert('team_members', { team_id: `tem_${team}`, user_id: `usr_${id}`, from_date: '2026-11-01' });
     }
-    tx.insert('sites', { id: 'sit_home', site_kind: 'premises', label: 'Test Home', line1: '1 Garden Lane', town: 'Testbury', postcode: 'TE5 7AA' });
+    tx.insert('post_holders', { id: 'pst_rm', org_unit_id: 'org_home', post: 'registered_manager', user_id: 'usr_manager', holder_name: 'Test manager', from_date: '2026-11-01' });
+    tx.insert('post_holders', { id: 'pst_cso', org_unit_id: 'org_home', post: 'clinical_safety_officer', holder_name: 'Test officer', from_date: '2026-11-01' });
     for (const [n, unit] of [[1, 'Oak'], [2, 'Oak'], [3, 'Oak'], [21, 'Willow'], [22, 'Willow'], [23, 'Willow']]) tx.insert('assets', { id: `ast_${n}`, site_id: 'sit_home', asset_kind: 'room', label: `Room ${n}`, details_json: JSON.stringify({ unit_team_id: `tem_${unit}` }) });
   });
   const U = (k) => app.userContext(`usr_${k}`);

@@ -22,8 +22,9 @@ test('each role sees only what the design allows', () => {
   assert.equal(may('nurse', 'maySee'), 'residents notes care admissions consents');
   assert.equal(may('nurse', 'mayChange'), 'residents notes care consents');
   assert.equal(may('senior', 'maySee'), 'residents notes care consents');
-  assert.equal(may('manager', 'mayChange'), 'residents notes admissions consents agreements');
+  assert.equal(may('manager', 'mayChange'), 'residents notes admissions consents agreements reports');
   assert.equal(may('admin', 'maySee'), 'residents admissions consents agreements');
   assert.equal(may('finance', 'maySee'), 'residents agreements');
   assert.equal(may('finance', 'mayChange'), 'agreements');
+  assert.equal(may('quality', 'maySee'), 'reports'); assert.equal(may('quality', 'mayChange'), 'reports');
 });

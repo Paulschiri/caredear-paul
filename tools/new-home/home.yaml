@@ -1,0 +1,13 @@
+# A made-up home, to show what goes in each file. Copy this folder and change it. Nothing here is real.
+home: { name: "Elm Lodge", code: ELM-LODGE, address: "7 Sample Lane", town: Testbury, postcode: "TB2 0AA", cqc_location: "1-0000000001" }
+company: { name: "Example Care Group Ltd", code: EXAMPLE-CARE }
+
+# Take this line out if the company has no regions.
+region: { name: "North", code: NORTH }
+
+# The email of someone in people.csv whose role is manager.
+registered_manager: ruth.calloway@example.com
+safety_officer: { name: "Idris Penhallow", title: "registered nurse" }
+
+# Who may approve care plans besides the nurses, by email. Leave it empty if nobody: []
+sign_off: ["owen.tarrant@example.com"]

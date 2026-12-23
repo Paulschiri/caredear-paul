@@ -11,6 +11,8 @@ Caredear Paul is Paul (`../paul`, the general CRM engine) plus a care module. Re
 - AI drafts through proposals; a person approves. AI never writes to the record.
 - AI is off by default and by name: only the registered manager and people they allow. No role brings it, no page may need it, and the README keeps it low-key.
 - The home that uses the software is responsible for its safe use (docs/SAFETY.md). Do not write anything that says the project approves it for care.
+- One home has one Paul. Head office gets reports and totals, never residents' records or AI. A second home in one record is refused until staff can be kept to their own.
+- docs/ROLLOUT.md must work as written: test/setup.test.mjs follows it.
 - Use only made-up residents, and example.com addresses. Never use real personal data in this repo.
 - Keep dependencies few; justify each new one.
 - Do not copy code from other products without a licence check. Signing is a plugin.

@@ -2,17 +2,13 @@
 
 > **Test software. Not for real residents yet.** This guide is for trying Caredear Paul with made-up people, and for reviewing how a real set-up would work. Backups, access requests, the home's clinical safety case and an outside security test come first (phase 9 of the [build plan](BUILD-PLAN.md)).
 
+To set up a home from start to finish, follow [ROLLOUT.md](ROLLOUT.md). This page is the detail behind it.
+
 ## Name who is responsible
 
-**The home is responsible for the safe use of this software** ([what that means](SAFETY.md)). Start by naming two people in `config.yaml`:
+**The company that runs the home is responsible for the safe use of this software** ([what that means](SAFETY.md)). Two people have to be named: the **registered manager**, who has an account here, and the **clinical safety officer**, by name. They come from `home.yaml` when the home is made.
 
-```yaml
-care:
-  registered_manager: fatima.iqbal@example.com
-  safety_officer: "Helen Marsh, registered nurse"
-```
-
-The registered manager is the email of an account here. The clinical safety officer is a name. Until both are filled in, managers see a warning on the first page. When either changes, change it here and restart Paul.
+To change either, the owner opens **Who is responsible for safe use** at the foot of the first page, then **Change who holds a post**. The one before stays in the history. Until both are named, and the registered manager has signed in, managers see a warning on the first page.
 
 ## The two folders
 
@@ -27,13 +23,15 @@ Keep `server/` on the computer that runs Paul, never on a shared drive or a sync
 
 Inside Paul, the server checks every page. **It cannot check who opens a file in the shared folder.** Only the folder's permissions do that.
 
-| Folder in `workspace/` | Manager | Nurses | Office | Finance | Senior and care staff |
-| --- | --- | --- | --- | --- | --- |
-| `exports/office/` | Read | | Read | Read | |
-| `exports/care/` | Read | Read | | | |
-| `exports/care/handover/` | Read | Read | | | Read |
-| `clients/` | Change | Read | Change | | |
+| Folder in `workspace/` | Manager | Nurses | Office | Finance | Senior and care staff | Head office |
+| --- | --- | --- | --- | --- | --- | --- |
+| `exports/group/` | Read | | | | | Read |
+| `exports/office/` | Read | | Read | Read | | |
+| `exports/care/` | Read | Read | | | | |
+| `exports/care/handover/` | Read | Read | | | Read | |
+| `clients/` | Change | Read | Change | | | |
 
+- `exports/group/` holds monthly totals with no names. Head office gets this folder and no other.
 - `exports/care/` holds **health records**. If nobody needs the files, turn them off (below).
 - `clients/<name>/` holds agreements and papers such as the GP summary. Finance works on screen.
 - Give rights to groups, not people, so that someone who leaves loses them in one step.
@@ -111,13 +109,14 @@ Everything works without AI. To make it possible, whoever looks after the server
 ai: { enabled: true }
 ```
 
-Even then, **no role brings AI with it**, not even the owner's. Only the registered manager named above can use it, and only they decide who else may:
+Even then, **no role brings AI with it**, not even the owner's. Only the registered manager can use it, and only they decide who else may:
 
 1. The registered manager opens **Proposals**, then **Who may use AI**.
 2. They choose one person, what it is for, and how long: a year at most. The person may **ask questions and make reports**, or **also draft changes** for someone to approve.
 3. That person makes their own key under **Connect your AI assistant**. It ends when the permission ends.
 
 - Being allowed never shows anyone more than they could already see.
+- **Head office can never be allowed.** Paul refuses the role `head_office`.
 - **Withdraw** stops the person's assistant at once. If the home names another registered manager, every permission stops until the new one gives it again.
 - Everything an assistant asks is logged, and managers can read the log.
 - **What an assistant reads goes to the company that runs it.** The home needs a contract that covers health records, and a data protection assessment, before using it with real people.

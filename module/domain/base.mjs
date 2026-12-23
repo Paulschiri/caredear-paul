@@ -10,7 +10,12 @@ export function createBase(kit) {
   const { one, all, access, needSee, NotFound, Refused, opt, need, clock, localTime, localDate, newId, setTeamAccess, pack, config } = kit;
   const care = pack.care;
   if (!care) throw new Error('The care module needs the care pack: set "pack: care" in config.yaml.');
-  const settings = { clinical_team: 'Nurses', sign_off: [], registered_manager: null, safety_officer: null, ...(config.care ?? {}) };
+  const settings = { clinical_team: 'Nurses', sign_off: [], ...(config.care ?? {}) };
+
+  // The home itself. One Paul holds one home: access here is by unit, so a second home's staff could see the first's residents.
+  const homes = () => all("SELECT * FROM org_units WHERE unit_kind = 'branch' AND closed_on IS NULL");
+  const homeUnit = () => homes()[0] ?? null;
+  if (homes().length > 1) throw new Error('This record holds more than one home. Caredear Paul does not keep homes apart inside one record yet: give each home its own Paul (docs/ROLLOUT.md).');
 
   // Someone named for sign-off may also write care records, whatever their role: a deputy who is a registered nurse, say.
   const needChange = (user, kind) => { if (!(kind === 'care' && maySignOff(user))) kit.needChange(user, kind); };
@@ -99,5 +104,5 @@ export function createBase(kit) {
   // The step a task asked for has been taken, so the task is done. Tasks made here are found by how their title starts.
   const taskDone = (tx, user, clientId, ...starts) => { for (const t of all('SELECT id, title, version FROM tasks WHERE client_id = ? AND done_at IS NULL', clientId)) if (starts.some((s) => t.title.startsWith(s))) tx.update('tasks', t.id, { done_at: tx.at, done_by: user.id }, { version: t.version }); };
 
-  return { ...kit, needChange, taskDone, care, settings, resident, change, living, maySignOff, needSignOff, when, dateOf, key, shiftAt, clinicalTeam, shareWith, room, placeIn, endStay, entry, taskFor, all, need };
+  return { ...kit, homeUnit, needChange, taskDone, care, settings, resident, change, living, maySignOff, needSignOff, when, dateOf, key, shiftAt, clinicalTeam, shareWith, room, placeIn, endStay, entry, taskFor, all, need };
 }

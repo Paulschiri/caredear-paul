@@ -1,6 +1,6 @@
 # Clinical safety
 
-**The home that puts this software to use is responsible for its safe use.** That is so whether it sets it up itself or pays someone to.
+**The home that puts this software to use is responsible for its safe use.** That is so whether it sets it up itself or pays someone to. In law that is the company that runs the home, the registered provider. In a group, one company may answer for several homes, and each home still names its own two people.
 
 Caredear Paul is open source code, published as it is and without warranty ([LICENSE](../LICENSE)). The people who publish it do not run it in any home, check how it is set up, or watch over it. They have not approved it for care, and **no safety case comes with it**. It gives no clinical advice.
 
@@ -10,7 +10,7 @@ Do not use it with real residents until phase 9 of the [build plan](BUILD-PLAN.m
 
 Before a real resident goes in, the home:
 
-1. **Names its registered manager and its clinical safety officer** in `config.yaml`. The officer is a registered clinician, such as a nurse, trained in managing clinical risk. Everyone who signs in can see both names under **Who is responsible for safe use**, and managers see a warning until both are there.
+1. **Names its registered manager and its clinical safety officer** when it is set up ([how](ROLLOUT.md)). The officer is a registered clinician, such as a nurse, trained in managing clinical risk. Everyone who signs in can see both names under **Who is responsible for safe use**, and managers see a warning until both are there.
 2. **Decides whether the software is fit** for its residents, and writes its own hazard log and safety case. The table below is a start, not an answer.
 3. **Sets it up safely:** accounts, folder permissions, encryption, backups ([how](SETUP.md)).
 4. **Trains its staff,** and practises what to do when the system is down.

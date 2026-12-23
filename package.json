@@ -12,6 +12,8 @@
     "schema": "node --no-warnings tools/schema.mjs",
     "test": "node --no-warnings --test test/*.test.mjs",
     "check": "npm run paul && node --no-warnings tools/schema.mjs --check && npm test",
+    "home": "node --no-warnings tools/home.mjs",
+    "group-totals": "node --no-warnings tools/group-totals.mjs",
     "start": "node tools/start.mjs",
     "sample": "node tools/sample-home/make.mjs",
     "pictures": "node --no-warnings tools/screenshots.mjs --save",

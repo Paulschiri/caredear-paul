@@ -30,6 +30,7 @@ The first start builds **Paul's Home**, a made-up home with 47 residents and a m
 | **Care plans** | One for each area of care, with versions, sign-off and assessments |
 | **Monthly reviews** | The month's notes beside the plan, and a reminder when the next one is due |
 | **Consents** | Who may decide, and whether anyone has seen the document that says so |
+| **Groups** | Head office asks a home's manager for a report, and gets monthly totals with no names |
 | **Copies** | CSV files for Excel, and a handover sheet for each unit to print |
 
 <img src="docs/pictures/phone.png" width="260" alt="A resident's page on a phone"> <img src="docs/pictures/resident.png" width="560" alt="A resident's page, with allergies at the top and the latest notes">
@@ -52,6 +53,7 @@ It works fully without AI, and AI is off in a new home. If a home turns it on, o
 - [The design](docs/CARE-DESIGN.md) and [the data](docs/CARE-DATA.md)
 - [The build plan](docs/BUILD-PLAN.md): what is done and what comes next
 - [What we assumed](docs/ASSUMPTIONS.md): please tell us where we are wrong
+- [Rolling out](docs/ROLLOUT.md): step by step, for a new home and for a group of homes
 - [Setting up a home](docs/SETUP.md): folders, permissions, encryption, online signing, AI
 - [Clinical safety](docs/SAFETY.md): what the home is responsible for, with made-up examples
 - [Paul's Home](samples/README.md): the made-up people and their stories
