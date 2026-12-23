@@ -2,7 +2,7 @@
 
 Generated from `module/model.mjs` and `module/packs/care.json` by `npm run schema`. Do not edit by hand.
 
-These are the 11 tables that care adds to Paul's own. Client, Person, Asset, Check, WorkItem and the rest are in the `paul` repo's `docs/DATA-MODEL.md`.
+These are the 13 tables that care adds to Paul's own. Client, Person, Asset, Check, WorkItem and the rest are in the `paul` repo's `docs/DATA-MODEL.md`.
 
 ```mermaid
 erDiagram
@@ -276,6 +276,58 @@ Also:
 - `CHECK ((decision = 'told') = (told_at IS NOT NULL))`
 - `CHECK (decision <> 'not_needed' OR reason IS NOT NULL)`
 
+## report_versions
+
+A report the home or its group made for itself, one row for each version. It is used only once two people who did not write it have approved it, and the table itself refuses anything less.
+
+| Column | Type | Rule | Note |
+| --- | --- | --- | --- |
+| `id` | TEXT | `PRIMARY KEY CHECK (id GLOB 'rpv_*')` |  |
+| `report_key` | TEXT | `NOT NULL` |  |
+| `version_no` | INTEGER | `NOT NULL CHECK (version_no >= 1)` |  |
+| `title` | TEXT | `NOT NULL` |  |
+| `definition_json` | TEXT | `NOT NULL CHECK (json_valid(definition_json))` | What it means, what it asks, and its made-up cases (docs/REPORTS.md). |
+| `why` | TEXT | `NOT NULL` |  |
+| `ai_helped` | INTEGER | `NOT NULL DEFAULT 0 CHECK (ai_helped IN (0, 1))` |  |
+| `written_by` | TEXT | `NOT NULL REFERENCES users(id)` |  |
+| `status` | TEXT | `NOT NULL DEFAULT 'submitted' CHECK (status IN ('submitted', 'approved', 'replaced', 'turned_down', 'retired'))` |  |
+| `safe_by` | TEXT | `REFERENCES users(id)` | First approval: safe to run. Usually whoever is responsible for IT. |
+| `safe_at` | TEXT |  |  |
+| `safe_note` | TEXT |  |  |
+| `figures_by` | TEXT | `REFERENCES users(id)` | Second approval: the figures are right. Usually the registered manager. |
+| `figures_at` | TEXT |  |  |
+| `figures_note` | TEXT |  |  |
+| `closed_by` | TEXT | `REFERENCES users(id)` |  |
+| `closed_at` | TEXT |  |  |
+| `closed_why` | TEXT |  |  |
+| `version` | INTEGER | `NOT NULL DEFAULT 1 CHECK (version >= 1)` |  |
+| `created_at` | TEXT | `NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))` |  |
+| `updated_at` | TEXT | `NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))` |  |
+
+Also:
+
+- `UNIQUE (report_key, version_no)`
+- `CHECK (safe_by IS NULL OR safe_by <> written_by)`
+- `CHECK (figures_by IS NULL OR (safe_by IS NOT NULL AND figures_by <> written_by AND figures_by <> safe_by))`
+- `CHECK ((safe_by IS NULL) = (safe_at IS NULL))`
+- `CHECK ((figures_by IS NULL) = (figures_at IS NULL))`
+- `CHECK (status NOT IN ('approved', 'replaced', 'retired') OR figures_by IS NOT NULL)`
+- `CHECK (status IN ('submitted', 'approved') OR closed_at IS NOT NULL)`
+
+## ai_use_decisions
+
+What AI may be used for here, as decided by whoever is responsible for IT. Append-only: the latest row for each use counts, and with no row it is off.
+
+| Column | Type | Rule | Note |
+| --- | --- | --- | --- |
+| `id` | TEXT | `PRIMARY KEY CHECK (id GLOB 'aiu_*')` |  |
+| `use` | TEXT | `NOT NULL CHECK (use IN ('records', 'reports'))` |  |
+| `is_on` | INTEGER | `NOT NULL CHECK (is_on IN (0, 1))` |  |
+| `reason` | TEXT | `NOT NULL` |  |
+| `decided_by` | TEXT | `NOT NULL REFERENCES users(id)` |  |
+| `decided_at` | TEXT | `NOT NULL` |  |
+| `created_at` | TEXT | `NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))` |  |
+
 ## Rules the database keeps
 
 - residents are never deleted (`residents_no_delete`)
@@ -296,8 +348,14 @@ Also:
 - add a new incident entry instead (`incident_entries_no_change`)
 - notices are never deleted (`care_notices_no_delete`)
 - a changed decision is a new row (`care_notices_no_change`)
+- reports are never deleted (`report_versions_no_delete`)
+- a changed report is a new version (`report_versions_no_change`)
+- decisions about AI are never deleted (`ai_use_decisions_no_delete`)
+- a changed decision is a new row (`ai_use_decisions_no_change`)
 - a correction must be of an entry of the same resident and kind (`care_entries_corrects_own`)
 - a stay needs a room at that home (`stays_room_is_a_room`)
+- only one: `ux_report_versions_in_use ON report_versions(report_key) WHERE status = 'approved'`
+- only one: `ux_report_versions_waiting ON report_versions(report_key) WHERE status = 'submitted'`
 - only one: `ux_stays_open_resident ON stays(resident_id) WHERE to_at IS NULL`
 - only one: `ux_stays_open_room ON stays(room_asset_id) WHERE to_at IS NULL`
 - only one: `ux_resident_authorities_open ON resident_authorities(resident_id, person_id, kind) WHERE to_date IS NULL`
@@ -349,6 +407,7 @@ Also:
 | `safeguarding` | Safeguarding concerns, and who outside the home was told |
 | `agreements` | Resident agreements and fees |
 | `reports` | Reports head office asks for, and monthly totals with no names |
+| `configuration` | How reports and AI are set up, with no resident |
 
 ## What the care pack sets
 

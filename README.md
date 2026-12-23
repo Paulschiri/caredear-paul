@@ -32,6 +32,7 @@ The first start builds **Paul's Home**, a made-up home with 47 residents and a m
 | **Consents** | Who may decide, and whether anyone has seen the document that says so |
 | **Incidents** | Falls, injuries, pressure ulcers, complaints and safeguarding concerns, and who was told. AI never sees a concern or a complaint |
 | **Fixed reports** | DoLS register, late reviews, deaths and moves, beds for the monthly national return, and what was reported and to whom |
+| **Its own reports** | A home can add a report, written with or without AI. Two other people approve it, and it then runs with no AI ([how](docs/REPORTS.md)) |
 | **Groups** | Head office asks a home's manager for a report, and gets monthly totals with no names |
 | **Copies** | CSV files for Excel, and a handover sheet for each unit to print |
 
@@ -48,7 +49,7 @@ Medicines, food and drink charts, alerts, staff rotas, billing, NHS connections,
 3. **Nothing is quietly changed.** Notes and plans are added to, never overwritten, and a chained log shows whether anyone altered the file.
 4. **Few moving parts.** Plain JavaScript, no dependencies, no build step.
 
-It works fully without AI, and AI is off in a new home. If a home turns it on, only the registered manager can use it, and the people they allow by name, for a time and a reason ([how](docs/SETUP.md#ai-is-off-unless-the-registered-manager-wants-it)).
+It works fully without AI, and AI is off in a new home. It takes two people to turn it on: whoever is responsible for IT decides what it may be used for, and the registered manager decides who may use it on records, by name ([how](docs/SETUP.md#ai-is-off-until-two-people-want-it)).
 
 ## Read more
 
@@ -57,6 +58,7 @@ It works fully without AI, and AI is off in a new home. If a home turns it on, o
 - [What we assumed](docs/ASSUMPTIONS.md): please tell us where we are wrong
 - [Rolling out](docs/ROLLOUT.md): step by step, for a new home and for a group of homes
 - [Setting up a home](docs/SETUP.md): folders, permissions, encryption, online signing, AI
+- [Reports a home makes for itself](docs/REPORTS.md)
 - [Clinical safety](docs/SAFETY.md): what the home is responsible for, with made-up examples
 - [The sample homes](samples/README.md): Paul's Home, and a made-up group of three (`npm run group`)
 

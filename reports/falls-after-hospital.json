@@ -1,0 +1,53 @@
+{
+  "key": "falls-after-hospital",
+  "title": "Falls soon after a hospital stay",
+  "about": "Residents who fell within 48 hours of coming back from hospital.",
+  "meaning": "A fall counts if the resident came back from hospital during the 48 hours before it. Exactly 48 hours still counts. Falls anywhere count, in the garden too. Falls of visitors and staff do not. The dates chosen are the dates of the falls.",
+  "often": "Every month",
+  "uses": ["residents", "hospital", "incidents"],
+  "facts": [
+    { "label": "Falls within 48 hours of coming back", "sql": "SELECT count(*) FROM incidents i, period p WHERE i.kind = 'fall' AND substr(i.happened_at, 1, 10) BETWEEN p.from_day AND p.to_day AND EXISTS (SELECT 1 FROM hospital h WHERE h.ref = i.ref AND h.back_at <= i.happened_at AND datetime(h.back_at, '+48 hours') >= datetime(i.happened_at))" },
+    { "label": "All falls of residents", "sql": "SELECT count(*) FROM incidents i, period p WHERE i.kind = 'fall' AND i.ref IS NOT NULL AND substr(i.happened_at, 1, 10) BETWEEN p.from_day AND p.to_day" },
+    { "label": "Times someone came back from hospital", "sql": "SELECT count(*) FROM hospital h, period p WHERE substr(h.back_at, 1, 10) BETWEEN p.from_day AND p.to_day" }
+  ],
+  "tables": [
+    {
+      "key": "falls", "title": "Falls within 48 hours of coming back", "cols": ["Resident", "Unit", "Came back", "Fell", "Harm", "Incident"],
+      "sql": [
+        "SELECT r.name, i.unit, (SELECT max(h.back_at) FROM hospital h WHERE h.ref = i.ref AND h.back_at <= i.happened_at), i.happened_at, i.harm, i.number",
+        "FROM incidents i JOIN residents r ON r.ref = i.ref, period p",
+        "WHERE i.kind = 'fall' AND substr(i.happened_at, 1, 10) BETWEEN p.from_day AND p.to_day",
+        "  AND EXISTS (SELECT 1 FROM hospital h WHERE h.ref = i.ref AND h.back_at <= i.happened_at AND datetime(h.back_at, '+48 hours') >= datetime(i.happened_at))",
+        "ORDER BY i.happened_at, i.number"
+      ]
+    }
+  ],
+  "notes": ["It depends on the time someone came back being written down on the day."],
+  "cases": [
+    {
+      "name": "one inside 48 hours, one just outside", "from": "2026-11-01", "to": "2026-11-30", "today": "2026-12-01",
+      "rows": {
+        "residents": [{ "ref": "a", "name": "Ada Test" }, { "ref": "b", "name": "Ben Test" }],
+        "hospital": [{ "ref": "a", "left_at": "2026-11-02 10:00", "back_at": "2026-11-05 14:00" }, { "ref": "b", "left_at": "2026-11-02 10:00", "back_at": "2026-11-05 14:00" }],
+        "incidents": [
+          { "number": 1, "ref": "a", "kind": "fall", "happened_at": "2026-11-07 14:00", "unit": "Oak", "harm": "none" },
+          { "number": 2, "ref": "b", "kind": "fall", "happened_at": "2026-11-07 14:01", "unit": "Oak", "harm": "minor" }
+        ]
+      },
+      "expect": { "facts": { "Falls within 48 hours of coming back": 1, "All falls of residents": 2, "Times someone came back from hospital": 2 }, "tables": { "falls": [["Ada Test", "Oak", "2026-11-05 14:00", "2026-11-07 14:00", "none", 1]] } }
+    },
+    {
+      "name": "before hospital, a visitor, another kind of incident, and still away", "from": "2026-11-01", "to": "2026-11-30", "today": "2026-12-01",
+      "rows": {
+        "residents": [{ "ref": "a", "name": "Ada Test" }],
+        "hospital": [{ "ref": "a", "left_at": "2026-11-02 10:00", "back_at": "2026-11-05 14:00" }, { "ref": "a", "left_at": "2026-11-20 10:00", "back_at": null }],
+        "incidents": [
+          { "number": 1, "ref": "a", "kind": "fall", "happened_at": "2026-11-02 09:00", "unit": "Oak", "harm": "serious" },
+          { "number": 2, "ref": null, "kind": "fall", "happened_at": "2026-11-05 15:00", "harm": "none" },
+          { "number": 3, "ref": "a", "kind": "medicine", "happened_at": "2026-11-05 18:00", "unit": "Oak", "harm": "none" }
+        ]
+      },
+      "expect": { "facts": { "Falls within 48 hours of coming back": 0, "All falls of residents": 1, "Times someone came back from hospital": 1 }, "tables": { "falls": [] } }
+    }
+  ]
+}

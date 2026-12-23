@@ -2,6 +2,8 @@
 // What happens in the two smaller homes. All made up. Between them they hold what one home cannot show: a manager who is
 // behind with reviews, a home with no nurses, one person who moves from one home to the other, and an unanswered question.
 
+import { reportEvents } from '../sample-home/reports.mjs';
+
 const no = (C, x, id, u, why) => C.decideSafeguarding(u, id, { safeguarding: 'no', why, version: x.ver('incidents', id) });
 const close = (C, x, id, u, learned) => C.closeIncident(u, id, { outcome: 'done', learned, version: x.ver('incidents', id) });
 const AREAS = ['about_me', 'communication', 'mobility', 'falls', 'skin', 'nutrition', 'continence', 'personal_care', 'mental_capacity'];
@@ -14,6 +16,7 @@ export const STORIES = {
     carers: { Garden: ['Bryony Tolland', 'Mateus Quill'], Terrace: ['Yusra Fenwick', 'Callan Overy'] },
     events({ at, C, x }) {
       const boss = 'Tobias Renwick'; const id = (n) => x.R(n).resident_id;
+      reportEvents((d, h, m, who, fn) => at(d, h, m, who, (u) => fn(C, u, x.ver)), { writer: 'Marged Selwyn', boss, start: '2026-12-01', counted: { 'falls-after-hospital': 'Went through the three falls. None of them had been in hospital.', 'open-incidents': 'One is open, from 5 December, so it is not late yet. The report agrees.', 'days-without-notes': 'Looked at four residents for the first week of December. No gaps, and the report shows none.' } });
       // Percy falls three times, and only the third time does anyone ask why.
       const falls = [];
       for (const [i, [day, h, m, harm, words]] of [['2026-11-17', 5, 40, 'none', 'Found sitting by the bed. Said he was looking for his slippers.'], ['2026-11-24', 4, 55, 'minor', 'Found by the wardrobe. A graze on the elbow.'], ['2026-12-05', 5, 20, 'minor', 'Found in the doorway of his room. A bruise on the hip.']].entries()) {
@@ -47,16 +50,21 @@ export const STORIES = {
   'little-quay': {
     seed: 20261116, starts: '2026-11-16', owner: 'Helen Ainsworth', deputy: 'Ieuan Prosser', approvers: ['Ieuan Prosser', 'Delphine Oakes'],
     posts: { nominated_individual: 'Helen Ainsworth', quality_lead: 'Imogen Hartley', regional_manager: 'Callum Frayne' },
+    missed: { 'Wallace Tremaine': ['2026-12-06'] }, // nobody wrote a note for him that Sunday
     carers: { Harbour: ['Nerys Coltman', 'Dominic Yeo'], Lantern: ['Aoife Garland', 'Tunde Mallinson'] },
     events({ at, C, x }) {
       const boss = 'Delphine Oakes'; const id = (n) => x.R(n).resident_id;
+      reportEvents((d, h, m, who, fn) => at(d, h, m, who, (u) => fn(C, u, x.ver)), { writer: 'Ieuan Prosser', boss, start: '2026-12-01', counted: { 'falls-after-hospital': 'Sidney Cope came back on 3 December and fell on the 4th. The other fall was not after hospital. The report agrees.', 'open-incidents': 'One is open, from 25 November: fourteen days today, so not counted until tomorrow. The report agrees.', 'days-without-notes': 'Found the missing note for Wallace on 6 December. The report shows it and nothing else.' } });
       // A medicine error that nobody has decided about for more than two weeks.
       at('2026-11-25', 21, 10, 'Zofia Brandt', (u) => { C.reportIncident(u, { kind: 'medicine', resident_id: id('Desmond Achebe'), harm: 'none', place: 'bedroom', what_happened: 'The evening tablets were still in the pot at nine. He had been asleep at six and nobody went back.', done_at_once: 'Rang 111. Told to leave them out tonight and give the morning ones as usual.' }); });
-      let fall; at('2026-11-28', 15, 40, 'Lamar Pettifer', (u) => { fall = C.reportIncident(u, { kind: 'fall', resident_id: id('Olive Merrin'), harm: 'none', place: 'garden', what_happened: 'Caught her foot on the step and sat down on the grass. I was beside her.', seen: 'yes', head: 'no' }).id; C.tell(u, 'incident', fall, { body: 'family', decision: 'told', told_who: 'Paul, her son' }); });
+      let slip; let fall; at('2026-11-28', 15, 40, 'Lamar Pettifer', (u) => { fall = C.reportIncident(u, { kind: 'fall', resident_id: id('Olive Merrin'), harm: 'none', place: 'garden', what_happened: 'Caught her foot on the step and sat down on the grass. I was beside her.', seen: 'yes', head: 'no' }).id; C.tell(u, 'incident', fall, { body: 'family', decision: 'told', told_who: 'Paul, her son' }); });
       at('2026-11-30', 10, 0, boss, (u) => { no(C, x, fall, u, 'A member of staff was with her.'); close(C, x, fall, u, 'White paint on the edge of the step.'); });
       // Sid goes to hospital and comes back. The home has no nurse, so the task to check his plans goes to the manager.
       at('2026-12-01', 11, 0, 'Zofia Brandt', (u) => C.toHospital(u, id('Sidney Cope'), { reason: 'Chest pain', hospital: 'Samplemouth General Hospital', version: x.ver('residents', id('Sidney Cope')) }));
       at('2026-12-03', 15, 0, 'Lamar Pettifer', (u) => C.backFromHospital(u, id('Sidney Cope'), { note: 'Indigestion. No change to his medicines.', version: x.ver('residents', id('Sidney Cope')) }));
+      // The next evening he falls, which only the report about falls after hospital puts together.
+      at('2026-12-04', 21, 40, 'Lamar Pettifer', (u) => { slip = C.reportIncident(u, { kind: 'fall', resident_id: id('Sidney Cope'), harm: 'none', place: 'bedroom', what_happened: 'Slid off the edge of the bed while taking off his socks.', done_at_once: 'Checked him over and helped him up.', seen: 'no', head: 'no', date: '2026-12-04', time: '21:20' }).id; C.tell(u, 'incident', slip, { body: 'family', decision: 'told', told_who: 'Lyn, his wife' }); });
+      at('2026-12-05', 10, 0, boss, (u) => { no(C, x, slip, u, 'He was checked an hour before.'); close(C, x, slip, u, 'A chair by the bed for dressing.'); });
       // Cerys Hallam leaves for Penny Larch House on the morning she moves in there.
       at('2026-12-04', 10, 30, boss, (u) => C.leave(u, id('Cerys Hallam'), { how: 'discharged', note: 'Moved to Penny Larch House to be near her sister.', version: x.ver('residents', id('Cerys Hallam')) }));
       let q; at('2026-12-01', 10, 20, 'Imogen Hartley', (u) => { q = C.askReport(u, { title: 'Falls in November', question: 'How many falls were there in each unit in November, and how many led to an injury?', purpose: 'Comparing the three homes', period_from: '2026-11-01', period_to: '2026-11-30', due_on: '2026-12-08' }); });

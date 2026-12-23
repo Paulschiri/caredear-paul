@@ -55,7 +55,7 @@ const units = Object.keys(story.carers);
 for (let d = day2; d <= TODAY; d = addDays(d, 1)) {
   events.push({ ms: atLocal(d, 5, 0), rules: true });
   for (const unit of units) at(d, 14, units.indexOf(unit) * 20, story.carers[unit][Number(d.slice(8)) % story.carers[unit].length], (u) => {
-    for (const r of all("SELECT * FROM v_care_residents WHERE status = 'resident' AND unit = ? ORDER BY room_asset_id", unit)) C.addNote(u, r.resident_id, { text: rng.pick(SAY)(r.preferred_name) });
+    for (const r of all("SELECT * FROM v_care_residents WHERE status = 'resident' AND unit = ? ORDER BY room_asset_id", unit)) if (!story.missed?.[r.full_name]?.includes(d)) C.addNote(u, r.resident_id, { text: rng.pick(SAY)(r.preferred_name) });
   });
 }
 story.events({ at, C, x });

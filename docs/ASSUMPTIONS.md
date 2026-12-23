@@ -82,13 +82,22 @@ These are guesses about how a home works. A manager or nurse should confirm them
 
 ## AI help
 
-1. Off unless `config.yaml` turns it on. **Even then, only the registered manager and the people they allow by name can use it** (decided 23 December). No role brings it. It is on in Paul's Home so that it can be tried.
+1. Off unless `config.yaml` turns it on. **Even then, whoever is responsible for IT has to switch the use on, and only the registered manager and the people they allow by name can use it on records** (both decided 23 December). No role brings it. It is on in Paul's Home so that it can be tried.
 2. It can draft four things: a review summary, a change to a plan, an admission pack, and a letter about missing papers. It cannot write notes, record consent, decide on an admission, move anyone in, approve or send.
 3. Every line of a review, and every reason for a plan change, must name a real record about that resident, which the person asking may see and which has not been corrected. Otherwise the server refuses the draft.
 4. **That check proves the record exists, not that the sentence is true.** Numbers that are not in the source are pointed out. Anything subtler is for the nurse, who sees the source beside the draft and must tick that they have read the notes.
 5. The fee in a pack always comes from the record.
 6. A nurse's AI cannot open a resident's document folder. It can say what the record says about an allergy, not that a paper disagrees.
 7. **What was tested:** for all 12 questions, the answer can be reached by that person's AI. The server stops the unsafe requests that try to change something or reach past what the person may see. **What was not tested:** what a real AI says, for example when asked whether to stop someone's tablets. That is the paid run, `npm run ai-test`, which has not been done yet.
+
+## Reports a home makes for itself
+
+1. **Each needs three people:** a writer and two who approve. A small home may have to ask its group or its computer firm.
+2. The IT approval comes first, because nothing should run over real records before it. The person giving it never sees the figures.
+3. The owner stands in for whoever is responsible for IT, and the owner or another manager for the registered manager, but only for something that person wrote or already approved.
+4. The registered manager, the owner or whoever is responsible for IT can stop a report alone. An older version does not come back by itself.
+5. **The limits in the three reports are guesses:** 48 hours after hospital, 14 days open. A manager should say what is right.
+6. A home's own words for what AI may not do still matter. Paul cannot see what someone pastes into an assistant.
 
 ## Found and fixed on the way
 

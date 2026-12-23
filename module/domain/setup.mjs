@@ -81,7 +81,7 @@ export function setup(b, care, writer, { check = false } = {}) {
   }
 
   // ---------- a new home ----------
-  // plan: { home, company, region, registered_manager, safety_officer } from home.yaml; rooms and people are rows.
+  // plan: { home, company, region, registered_manager, it_lead, safety_officer } from home.yaml; rooms and people are rows.
   function newHome(plan, roomRows, peopleRows, { practice = false } = {}) {
     if (one('SELECT 1 FROM org_units LIMIT 1') || one('SELECT 1 FROM users LIMIT 1')) throw new ListProblem(['This record already holds a home.']);
     const bad = []; const code = (v, what) => { const c = String(v ?? '').trim().toUpperCase(); if (!/^[A-Z0-9-]{2,24}$/.test(c)) bad.push(`home.yaml: ${what} needs a short code of letters, numbers and dashes, such as OAK-HOUSE.`); return c; };
@@ -106,6 +106,9 @@ export function setup(b, care, writer, { check = false } = {}) {
     const boss = p.out.find((x) => same(x.email, plan.registered_manager ?? ''));
     if (!boss) bad.push('home.yaml: registered_manager has to be the email of someone in people.csv.'); else if (!['manager', 'owner'].includes(boss.role)) bad.push(`home.yaml: ${boss.name} is the registered manager, so their role in people.csv has to be manager.`);
     const safety = need(officer?.name, 'safety_officer name');
+    // May be left out, but until someone is named AI stays off and no new report can be approved.
+    const tech = plan.it_lead ? p.out.find((x) => same(x.email, plan.it_lead)) : null;
+    if (plan.it_lead && !tech) bad.push('home.yaml: it_lead has to be the email of someone in people.csv.'); else if (tech && !['it', 'owner', 'manager'].includes(tech.role)) bad.push(`home.yaml: ${tech.name} is responsible for IT, so their role in people.csv has to be it, owner or manager.`); else if (tech && tech === boss) bad.push('home.yaml: the registered manager and the person responsible for IT have to be two people.');
     stop(bad);
     return write((tx) => {
       const today = localDate(tx.ms);
@@ -122,6 +125,7 @@ export function setup(b, care, writer, { check = false } = {}) {
       const report = writePeople(tx, p.out, { status: practice ? 'active' : 'invited' });
       care.putInPost(tx, unitId, 'registered_manager', { user_id: one('SELECT id FROM users WHERE email = ?', boss.email).id, name: boss.name }, null);
       care.putInPost(tx, unitId, 'clinical_safety_officer', { name: safety, title: officer.title ? String(officer.title) : null }, null);
+      if (tech) care.putInPost(tx, one("SELECT id FROM org_units WHERE unit_kind = 'provider'").id, 'it_lead', { user_id: one('SELECT id FROM users WHERE email = ?', tech.email).id, name: tech.name }, null);
       return { home: home.name, units: units.length, rooms: roomList.length, people: report.added.length };
     });
   }

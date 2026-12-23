@@ -12,12 +12,16 @@ export const POSTS = {
   nominated_individual: { title: 'Nominated individual', at: 'provider' },
   regional_manager: { title: 'Regional manager', at: 'region' },
   quality_lead: { title: 'Head of quality', at: 'provider' },
+  it_lead: { title: 'Responsible for IT', at: 'provider', account: true, roles: ['it', 'owner', 'manager'] },
   data_protection_lead: { title: 'Data protection lead', at: 'provider' },
 };
 
 // The home's registered manager, as Paul asks for them (aiManager, docs/MODULES.md in the paul repo).
 export const registeredManager = (one) => one(`SELECT p.user_id, p.org_unit_id FROM post_holders p JOIN org_units o ON o.id = p.org_unit_id AND o.unit_kind = 'branch' AND o.closed_on IS NULL
   WHERE p.post = 'registered_manager' AND p.to_date IS NULL AND p.user_id IS NOT NULL ORDER BY p.from_date DESC, p.id DESC LIMIT 1`);
+
+// Whoever is responsible for IT, wherever in the company the post sits. They need a working account.
+export const itLead = (one) => one("SELECT p.user_id FROM post_holders p JOIN users u ON u.id = p.user_id AND u.status = 'active' AND u.archived_at IS NULL WHERE p.post = 'it_lead' AND p.to_date IS NULL ORDER BY p.from_date DESC, p.id DESC LIMIT 1");
 
 export const MEASURES = {
   rooms: 'Rooms at the end of the month',
@@ -103,8 +107,11 @@ export function group(b) {
     if (!p) throw new Refused('Choose the post.');
     const u = opt(f.user_id) ? one("SELECT id, display_name, role FROM users WHERE id = ? AND status IN ('active', 'invited') AND archived_at IS NULL", f.user_id) : null;
     if (opt(f.user_id) && !u) throw new Refused('Choose someone with an account here, or write their name.');
-    if (p.account && !u) throw new Refused(`The ${p.title.toLowerCase()} needs an account here. Choose them from the list.`);
-    if (p.account && !['manager', 'owner'].includes(u.role)) throw new Refused(`${u.display_name} does not have a manager's account.`);
+    // Two people hold the two keys: what AI and reports may do here, and whose records they may touch.
+    const other = { it_lead: 'registered_manager', registered_manager: 'it_lead' }[p.key];
+    if (other && u && holders().find((x) => x.key === other)?.held?.user_id === u.id) throw new Refused(`${u.display_name} is already the ${POSTS[other].title.toLowerCase().replace('responsible for it', 'person responsible for IT')}. These have to be two people.`);
+    if (p.account && !u) throw new Refused(`${p.key === 'it_lead' ? 'The person responsible for IT' : `The ${p.title.toLowerCase()}`} needs an account here. Choose them from the list.`);
+    if (p.account && !(p.roles ?? ['manager', 'owner']).includes(u.role)) throw new Refused(p.roles ? `${u.display_name}'s account is not one for IT.` : `${u.display_name} does not have a manager's account.`);
     return inTx(user, (tx) => putInPost(tx, p.unit.id, p.key, { user_id: u?.id, name: u?.display_name ?? need(f.name, 'A name'), title: opt(f.title) }, user.id)).result;
   }
 

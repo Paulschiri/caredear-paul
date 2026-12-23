@@ -4,6 +4,7 @@
 // Usage: node tools/sample-home/make.mjs [outDir]
 // The same code always makes the same home: the ids, the salts and the audit chain are all seeded.
 
+import { reportEvents } from './reports.mjs';
 import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { fromPaul, ROOT } from '../paul.mjs';
@@ -78,6 +79,10 @@ const x = {
 };
 const events = [...dayEvents({ sim, residents, staff }), ...admissionEvents({ staff, notes })];
 for (let d = GO_LIVE; d <= TODAY; d = addDays(d, 1)) events.push({ ms: atLocal(d, 5, 0), rules: true });
+// Whoever is responsible for IT switches AI on for records, and later for writing reports.
+events.push({ ms: atLocal(GO_LIVE, 16, 0), who: 'it', run: (C, u) => { C.setAiUse(u, { use: 'records', state: 'on', reason: 'A trial for monthly reviews, agreed with the owner.' }); } });
+reportEvents((day, h, m, who, fn) => events.push({ ms: atLocal(day, h, m), who: { 'Morgan Ellery': 'it' }[who] ?? staff.find((s) => s.name === who).account, run: (C, u) => { fn(C, u, x.ver); } }),
+  { writer: 'Nadia Varghese', boss: 'Fatima Iqbal', start: '2026-12-01', counted: { 'falls-after-hospital': 'Arthur Penrose came back on 23 November and has not fallen since. The report agrees.', 'open-incidents': 'Found one: the pressure ulcer from 21 November. The report shows the same one.' } });
 // The manager allows one nurse to use AI, for the monthly reviews. Nobody else has it.
 events.push({ ms: atLocal(addDays(GO_LIVE, 1), 10, 0), who: staff.find((s) => s.role === 'manager').account, run: (_C, u) => app.aiAccess.allow(u, { user_id: one("SELECT id FROM users WHERE display_name = 'Daniel Lewis'").id, level: 'draft', reason: 'Drafting monthly reviews', days: '90' }) });
 // Head office asks for two reports. The registered manager has answered one, and the other waits.

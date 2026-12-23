@@ -1,0 +1,51 @@
+{
+  "key": "days-without-notes",
+  "title": "Days with no daily note",
+  "about": "Residents who were in the home for a whole day and have no note for it.",
+  "meaning": "A day counts if the resident was living in the home from its start to its end, was not in hospital during any part of it, and nobody wrote a daily note about it. Days they moved in, left, or went to or came back from hospital do not count. Today does not count, because it is not over. Days before the home began using this record do not count.",
+  "often": "Every week",
+  "uses": ["residents", "stays", "hospital", "notes"],
+  "facts": [
+    { "label": "Days with no note", "sql": "SELECT count(*) FROM days d, period p, residents r WHERE d.day < p.today AND d.day >= coalesce(p.record_from, p.from_day) AND EXISTS (SELECT 1 FROM stays s WHERE s.ref = r.ref AND s.from_at < d.day || ' 24:00' AND (s.to_at IS NULL OR s.to_at >= d.day || ' 00:00')) AND NOT EXISTS (SELECT 1 FROM stays s WHERE s.ref = r.ref AND ((substr(s.from_at, 1, 10) = d.day AND NOT EXISTS (SELECT 1 FROM stays b WHERE b.ref = s.ref AND b.ended = 'room_move' AND b.to_at = s.from_at)) OR (substr(s.to_at, 1, 10) = d.day AND s.ended <> 'room_move'))) AND NOT EXISTS (SELECT 1 FROM hospital h WHERE h.ref = r.ref AND substr(h.left_at, 1, 10) <= d.day AND (h.back_at IS NULL OR substr(h.back_at, 1, 10) >= d.day)) AND NOT EXISTS (SELECT 1 FROM notes n WHERE n.ref = r.ref AND substr(n.written_for, 1, 10) = d.day)" }
+  ],
+  "tables": [
+    {
+      "key": "gaps", "title": "By resident", "cols": ["Resident", "Unit", "Days with no note", "First", "Last"],
+      "sql": [
+        "SELECT r.name, r.unit, count(*), min(d.day), max(d.day) FROM days d, period p, residents r",
+        "WHERE d.day < p.today AND d.day >= coalesce(p.record_from, p.from_day)",
+        "  AND EXISTS (SELECT 1 FROM stays s WHERE s.ref = r.ref AND s.from_at < d.day || ' 24:00' AND (s.to_at IS NULL OR s.to_at >= d.day || ' 00:00'))",
+        "  AND NOT EXISTS (SELECT 1 FROM stays s WHERE s.ref = r.ref AND ((substr(s.from_at, 1, 10) = d.day AND NOT EXISTS (SELECT 1 FROM stays b WHERE b.ref = s.ref AND b.ended = 'room_move' AND b.to_at = s.from_at)) OR (substr(s.to_at, 1, 10) = d.day AND s.ended <> 'room_move')))",
+        "  AND NOT EXISTS (SELECT 1 FROM hospital h WHERE h.ref = r.ref AND substr(h.left_at, 1, 10) <= d.day AND (h.back_at IS NULL OR substr(h.back_at, 1, 10) >= d.day))",
+        "  AND NOT EXISTS (SELECT 1 FROM notes n WHERE n.ref = r.ref AND substr(n.written_for, 1, 10) = d.day)",
+        "GROUP BY r.ref, r.name, r.unit ORDER BY count(*) DESC, r.name, r.ref"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "name": "moved in, missed a day, changed room", "from": "2026-11-01", "to": "2026-11-05", "today": "2026-11-05",
+      "rows": {
+        "residents": [{ "ref": "a", "name": "Ada Test", "unit": "Oak" }],
+        "stays": [{ "ref": "a", "from_at": "2026-11-01 11:00", "to_at": "2026-11-03 10:00", "ended": "room_move" }, { "ref": "a", "from_at": "2026-11-03 10:00" }],
+        "notes": [{ "ref": "a", "written_for": "2026-11-02 14:00" }]
+      },
+      "expect": { "facts": { "Days with no note": 2 }, "tables": { "gaps": [["Ada Test", "Oak", 2, "2026-11-03", "2026-11-04"]] } }
+    },
+    {
+      "name": "in hospital, and then left", "from": "2026-11-01", "to": "2026-11-10", "today": "2026-11-20",
+      "rows": {
+        "residents": [{ "ref": "a", "name": "Ada Test", "unit": "Oak" }],
+        "stays": [{ "ref": "a", "from_at": "2026-10-01 11:00", "to_at": "2026-11-05 10:00", "ended": "discharged" }],
+        "hospital": [{ "ref": "a", "left_at": "2026-11-02 23:00", "back_at": "2026-11-04 01:00" }],
+        "notes": [{ "ref": "a", "written_for": "2026-11-01 14:00" }]
+      },
+      "expect": { "facts": { "Days with no note": 0 }, "tables": { "gaps": [] } }
+    },
+    {
+      "name": "the record began part of the way through", "from": "2026-11-01", "to": "2026-11-05", "today": "2026-11-20", "record_from": "2026-11-04",
+      "rows": { "residents": [{ "ref": "a", "name": "Ada Test", "unit": "Oak" }], "stays": [{ "ref": "a", "from_at": "2026-10-01 11:00" }], "notes": [{ "ref": "a", "written_for": "2026-11-04 14:00" }] },
+      "expect": { "facts": { "Days with no note": 1 }, "tables": { "gaps": [["Ada Test", "Oak", 1, "2026-11-05", "2026-11-05"]] } }
+    }
+  ]
+}

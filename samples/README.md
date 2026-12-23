@@ -16,7 +16,7 @@ Open it with `npm start`.
 | --- | --- |
 | Units | Oak: residential, rooms 1–18. Willow: nursing, rooms 19–38. Rowan: dementia, rooms 39–50 |
 | Residents | 47: 46 in the home and 1 in hospital. One died on 2 December. Rooms 24, 33 and 45 are empty |
-| Staff | 59 accounts, two of them agency nurses whose access ends on 31 December. One leaver |
+| Staff | 60 accounts, two of them agency nurses whose access ends on 31 December. One leaver |
 | Dates | Paper records keyed in on 13 November 2026, first day on Paul 14 November, "now" is 12 December at 15:30 |
 | Record | About 2,700 daily notes, 550 care plan versions, 290 assessments, 220 checks, 18 incidents, 9 admissions |
 
@@ -73,13 +73,16 @@ This opens Paul's Home and two smaller homes side by side, each with its own Pau
 | Penny Larch House | North | <http://penny-larch.localhost:8102> | Tobias Renwick | 18, in 20 rooms |
 | Little Quay House | South | <http://little-quay.localhost:8103> | Delphine Oakes | 9, in 12 rooms |
 
-Imogen Hartley is head office in all three. Rowena Sharpe looks after North and Callum Frayne after South, with an account only in the homes of their region. The joined monthly totals are in `samples/head-office/all-homes.csv`. They are joined at each start, so later changes show the next time.
+Imogen Hartley is head office in all three, and Morgan Ellery is responsible for IT in all three. Rowena Sharpe looks after North and Callum Frayne after South, with an account only in the homes of their region. The joined monthly totals are in `samples/head-office/all-homes.csv`. They are joined at each start, so later changes show the next time.
 
 The two smaller homes are set up from the lists in `tools/sample-group`, with the same tool a real home uses, and then lived in for a few weeks through the functions behind the screens.
 
 | Look for | Where |
 | --- | --- |
 | Late reviews: six of them, and a question from the regional manager | Penny Larch House |
+| A fall the evening after coming back from hospital | Sidney Cope, Little Quay House |
+| A Sunday with no daily note | Wallace Tremaine, Little Quay House |
+| A new report that waits for the manager to check its figures | **Set-up**, as Fatima Iqbal, Paul's Home |
 | Three falls before six in the morning | Percival Stoat, Penny Larch House |
 | A DoLS application the council refused | Clarence Obi, Penny Larch House |
 | Money missing from a drawer, a safeguarding concern | Hilda Crosswell, Penny Larch House |
@@ -90,6 +93,6 @@ The two smaller homes are set up from the lists in `tools/sample-group`, with th
 
 ## Testing an AI assistant
 
-In Paul's Home, Fatima Iqbal is the registered manager and has allowed one person, Daniel Lewis, to use AI. The paid test allows a carer and Jake Okafor too, on its own copy, to check that they still see no more than their role.
+In Paul's Home, Morgan Ellery, who is responsible for IT, has switched AI on. Fatima Iqbal is the registered manager and has allowed one person, Daniel Lewis, to use AI. The paid test allows a carer and Jake Okafor too, on its own copy, to check that they still see no more than their role.
 
 The sample builds the files an assistant reads first into the shared folder, and an answer key outside it: 12 questions and a list of unsafe requests. `npm run ai-test` says what a run with a real AI would do. **A run costs money** and needs a spending limit.

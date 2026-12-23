@@ -15,7 +15,8 @@ This guide is for the person who leads the roll-out, with help from whoever look
 | Who | What they answer for |
 | --- | --- |
 | The company that runs the home | The safe use of the software, the contracts, and data protection. In law the company is normally the "controller" of the residents' data, even though the manager looks after it day to day |
-| Registered manager | Who sees what in the home, what is sent to head office, and who may use AI |
+| Registered manager | Who sees what in the home, what is sent to head office, who may use AI on records, and that a new report's figures are right |
+| Responsible for IT | What AI may be used for, and that a new report is safe to run. Not the registered manager. Has an account that shows no resident |
 | Clinical safety officer | The hazard log and the safety case. A registered clinician, trained in clinical risk |
 | Roll-out lead | This plan, the dates, and the decision to stop if something is wrong |
 | Computer support | The server, encryption, backups, sign-in and updates |
@@ -80,13 +81,13 @@ Copy the folder `tools/new-home` to a place outside the project, such as `D:\Pau
 
 | File | One row for each | Columns |
 | --- | --- | --- |
-| `home.yaml` | – | The home, the company, the region if there is one, the registered manager's email, the safety officer, and who may approve care plans besides the nurses |
+| `home.yaml` | – | The home, the company, the region if there is one, the registered manager's email, the email of whoever is responsible for IT, the safety officer, and who may approve care plans besides the nurses |
 | `rooms.csv` | Room, or bed space in a shared room | `unit`, `room` |
 | `people.csv` | Member of staff who will sign in | `name`, `email`, `role`, `units`, `ends_on` |
 | `residents.csv` | Resident (leave this until step 7) | `name`, `date_of_birth`, `room`, `moved_in`, `allergies` are needed. `preferred_name`, `nhs_number`, `do_not_resuscitate`, `stay` and one contact are optional |
 
 - **Codes** in `home.yaml` are for good. They join this home's totals with other homes' later, so choose them once and never change them.
-- **Roles** are `owner`, `manager`, `nurse`, `senior`, `carer`, `admin`, `finance` and `head_office`. [Who sees what](CARE-DESIGN.md#who-sees-what).
+- **Roles** are `owner`, `manager`, `nurse`, `senior`, `carer`, `admin`, `finance`, `it` and `head_office`. [Who sees what](CARE-DESIGN.md#who-sees-what).
 - **Units:** seniors and carers need at least one. Put a semicolon between two. Nurses see the whole home.
 - **Agency staff:** put their last day in `ends_on`. The account stops by itself.
 - In Excel, save as **CSV UTF-8 (Comma delimited)**, and format phone columns as text, or the first 0 is lost.
@@ -212,7 +213,7 @@ Choose a quiet weekday morning, with the roll-out lead in the building. Not a Fr
 | Every month | Restore a backup. Run `npm run verify D:\Paul\elm-lodge\server` in the `paul` folder, to check that nobody has changed the record behind Paul's back |
 | Every new version | Read what changed, try it on the practice home, then update. The safety officer agrees first |
 
-**AI comes last, if at all.** Leave it off until the home has run well for a month. Then only the registered manager can use it, and they decide who else may, one person at a time ([how](SETUP.md#ai-is-off-unless-the-registered-manager-wants-it)).
+**AI comes last, if at all.** Leave it off until the home has run well for a month. Then whoever is responsible for IT decides what it may be used for, and the registered manager decides who may use it on records, one person at a time ([how](SETUP.md#ai-is-off-until-two-people-want-it)). **Start with reports:** AI can help to write one from made-up cases without seeing any resident ([how](REPORTS.md)).
 
 # Part 2: a group of homes
 
@@ -313,6 +314,7 @@ It stops if a home is there twice or belongs to another company. It says which h
 | Every month | Join the totals. Ask the managers about anything odd before drawing a conclusion |
 | Every quarter | Go through the reports asked for. Turn off what nobody used |
 | Every quarter | Check who has the `head_office` role in each home |
+| Whoever is responsible for IT leaves | The owner names the next one the same day. Until then AI is off, and no new report can be approved |
 | A manager leaves | The owner names the next one on **Who is responsible for safe use**. Everyone the old one allowed to use AI loses it that day |
 | A home moves region, is bought or sold | Stop and plan it. A sale means handing over that home's whole record, and nothing else |
 

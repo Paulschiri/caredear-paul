@@ -37,7 +37,7 @@ export function setUp({ app, rng, staff, residents }) {
     const user = (key, name, role, extra = {}) => { ids.users[key] = tx.insert('users', { id: id('usr'), email: emailOf(name), display_name: name, role, status: 'active', all_clients: ['owner', 'manager', 'admin', 'finance'].includes(role) ? 1 : 0, ...extra }).id; };
     user('owner', 'Helen Ainsworth', 'owner');
     user('finance', 'Gillian Frost', 'finance');
-    user('quality', 'Imogen Hartley', 'head_office'); user('regional', 'Rowena Sharpe', 'head_office');
+    user('quality', 'Imogen Hartley', 'head_office'); user('regional', 'Rowena Sharpe', 'head_office'); user('it', 'Morgan Ellery', 'it');
     for (const s of staff.filter((x) => ROLE[x.role])) {
       user(s.account, s.name, ROLE[s.role], s.account_ends ? { ends_at: iso(atLocal(s.account_ends, 23, 59)) } : {});
       const teams = s.role === 'nurse' ? ['nurses'] : s.unit ? [s.unit] : [];
@@ -47,7 +47,7 @@ export function setUp({ app, rng, staff, residents }) {
     const boss = staff.find((s) => s.role === 'manager');
     post(ids.org, 'registered_manager', boss.name, { user_id: ids.users[boss.account] });
     post(ids.org, 'clinical_safety_officer', 'Helen Marsh', { holder_title: 'registered nurse' });
-    post(ids.company, 'nominated_individual', 'Helen Ainsworth', { user_id: ids.users.owner }); post(ids.company, 'quality_lead', 'Imogen Hartley', { user_id: ids.users.quality }); post(ids.region, 'regional_manager', 'Rowena Sharpe', { user_id: ids.users.regional });
+    post(ids.company, 'nominated_individual', 'Helen Ainsworth', { user_id: ids.users.owner }); post(ids.company, 'quality_lead', 'Imogen Hartley', { user_id: ids.users.quality }); post(ids.region, 'regional_manager', 'Rowena Sharpe', { user_id: ids.users.regional }); post(ids.company, 'it_lead', 'Morgan Ellery', { user_id: ids.users.it });
     for (const u of HOME.units) for (let n = u.rooms[0]; n <= u.rooms[1]; n++) ids.rooms[n] = tx.insert('assets', { id: id('ast'), site_id: site, asset_kind: 'room', label: `Room ${n}`, details_json: JSON.stringify({ unit_team_id: ids.teams[u.id] }) }).id;
     ids.site = site;
     // People several residents share: one row each.

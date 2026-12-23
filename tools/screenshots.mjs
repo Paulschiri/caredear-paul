@@ -39,12 +39,12 @@ try {
   const note = h.one("SELECT entry_id FROM v_care_entries WHERE resident_id = ? AND corrected_by IS NULL AND note_text LIKE '%sacrum%' ORDER BY occurred_at LIMIT 1", harold.resident_id).entry_id;
   h.app.proposals.propose(h.app.userContext(h.user('Daniel Lewis')), { action_type: 'care.review_summary', payload: { resident_id: harold.resident_id, summary: `- A category 2 pressure ulcer was found on Harold's sacrum on 21 November. He is now turned every two hours. [${note}]` }, rationale: 'The monthly review' });
   const admission = h.one("SELECT id FROM work_items WHERE pipeline = 'admissions' AND client_id = ?", hy.client_id).id;
-  const who = { carer: by('carer'), senior: by('senior'), nurse: h.user('Daniel Lewis'), manager: h.user('Fatima Iqbal'), office: h.user('Jake Okafor'), finance: h.user('Gillian Frost'), head: h.user('Imogen Hartley'), owner: h.one("SELECT id FROM users WHERE role = 'owner'").id };
+  const who = { carer: by('carer'), senior: by('senior'), nurse: h.user('Daniel Lewis'), manager: h.user('Fatima Iqbal'), office: h.user('Jake Okafor'), finance: h.user('Gillian Frost'), head: h.user('Imogen Hartley'), it: h.user('Morgan Ellery'), owner: h.one("SELECT id FROM users WHERE role = 'owner'").id };
   // One page of each kind: follow links, treating pages that differ only by an id as the same kind.
   for (const [role, id] of Object.entries(who)) {
     await size(375, 740, true); await person(id);
     const seen = new Set(); const list = [await evaluate('location.pathname')]; let count = 0;
-    while (list.length && count < 60) {
+    while (list.length && count < 100) {
       const path = list.shift(); const kind = path.replace(/[a-z]{3}_\w+/g, ':id').replace(/=[^&]*/g, '='); if (seen.has(kind)) continue; seen.add(kind); await go(path); count++;
       const r = await evaluate(`({ w: document.documentElement.scrollWidth, links: [...document.querySelectorAll('a[href^="/"]')].map((a) => a.getAttribute('href').split('#')[0]) })`);
       if (r.w > 376) { wide++; console.log(`TOO WIDE (${r.w}) ${role} ${path}: ${await evaluate(`[...document.querySelectorAll('main *')].filter((e) => e.getBoundingClientRect().right > 376 && !e.closest('.scroll')).slice(0, 3).map((e) => e.tagName + '.' + e.className + ' ' + e.textContent.trim().slice(0, 40)).join(' | ')`)}`); }
@@ -59,6 +59,7 @@ try {
     await shot('residents', 'other', '/care', 1200, 760); await shot('resident', 'other', `/care/residents/${harold.resident_id}`, 1200, 900);
     await shot('admissions', 'office', '/care/admissions', 1200, 620); await shot('admission', 'manager', `/care/admissions/${admission}`, 1200, 1000);
     await shot('reports', 'head', '/care/reports', 1200, 900); await shot('fixed-report', 'manager', '/care/reports/home/moves?from=2026-12-01&to=2026-12-12', 1200, 1000);
+    await shot('report-set-up', 'manager', `/care/configuration/${h.one("SELECT id FROM report_versions WHERE status = 'submitted'").id}`, 1200, 1300);
     await shot('incident', 'manager', `/care/incidents/${h.one("SELECT id FROM incidents WHERE number = 2").id}`, 1200, 1500);
     await shot('phone', 'carer', `/care/residents/${h.one("SELECT id FROM residents WHERE id IN (SELECT resident_id FROM v_care_residents WHERE full_name = 'Walter Briggs')").id}`, 390, 800, true);
     console.log(`Pictures: ${out}`);

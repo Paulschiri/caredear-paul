@@ -39,7 +39,8 @@ Paul's Home and its safety officer, Helen Marsh, are made up. **Nobody qualified
 | H1 | Someone follows an old care plan | One plan in force for each area. The older ones are marked as replaced | Throw away old handover sheets |
 | H2 | A note goes on the wrong resident's record | The name is at the top of each page. A correction keeps both versions | Check the name before saving |
 | H3 | An allergy is missed | Shown on the resident's page and the handover sheet | Record it before moving in. Keep the medicines record as the authority |
-| H4 | An AI draft says something untrue | Only the registered manager, and people they name, can use AI. Each line must name a real record, and a person must approve it | Allow few people. Read the source. The software cannot tell whether a sentence is true |
+| H4 | An AI draft says something untrue | Off until whoever is responsible for IT switches it on. Then only the registered manager, and people they name, can use it. Each line must name a real record, and a person must approve it | Allow few people. Read the source. The software cannot tell whether a sentence is true |
+| H11 | A report the home made gives a wrong figure | Made-up cases have to come out right. Two people who did not write it approve it, one after counting by hand | Count properly, and again now and then. **A wrong rule can pass every check** |
 | H5 | A review is missed | A reminder before it is due, and a list of late ones | Someone looks at the list each week |
 | H6 | The system is down on a shift | Handover sheets can be printed | Decide when to print them, and practise |
 | H7 | A copy of the file is read by someone who should not | Access by unit and role on screen | Folder permissions and disk encryption ([how](SETUP.md)) |

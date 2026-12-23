@@ -199,6 +199,19 @@ In the `paul` repo, except 0.1 and 0.7.
 | 8c.3 | Reports built on it: notifications log, safeguarding pack, falls and injuries, complaints | Done (23 December 2026). AI has no way to a concern, a complaint or a notice |
 | 8c.4 | Figures for the CQC's yearly return | After its questions have been read in full |
 
+## Phase 8d: Reports a home makes for itself
+
+The idea: AI builds the report from made-up cases, and never reads the record. [REPORTS.md](REPORTS.md) says how.
+
+| # | Work | Result |
+| --- | --- | --- |
+| 8d.1 | A post and a role for whoever is responsible for IT, who decides what AI may be used for | Done (23 December 2026) |
+| 8d.2 | Two approvals for every new report and every change, by people who did not write it | Done (23 December 2026) |
+| 8d.3 | Three reports taken through it in the three made-up homes | Done (23 December 2026) |
+| 8d.4 | The same reports over CSV files from another system, with no care record | Tried from the command line (23 December 2026) |
+| 8d.5 | A test of how often an AI assistant writes a correct report from the brief alone | Next. It costs a little money |
+| 8d.6 | Reporting by itself, for a home that keeps its records elsewhere: sign-in, approvals, bringing files in | After a home has said it wants it |
+
 ## Phase 9: Ready for real residents
 
 | # | Work | Who |
@@ -209,6 +222,7 @@ In the `paul` repo, except 0.1 and 0.7.
 | 9.4 | Data protection assessment template | The maintainer, with the home |
 | 9.5 | Outside security test | A specialist |
 | 9.6 | Install guide for a UK cloud server and for a mini PC | Build |
+| 9.9 | A full copy of everything a home holds, uncut, in files that open without Paul | Build |
 | 9.8 | Sign-in tried with Microsoft 365, which may not confirm that an email is verified | Build |
 | 9.7 | Support, updates and what happens if the maintainer is unavailable | The maintainer |
 

@@ -37,7 +37,7 @@ test('one company, two regions, three homes, and nobody shared but the company\'
   const org = Object.values(H).map((h) => { const o = h.C.organisation(); return [o.provider.code, o.region.code, o.branch.code]; });
   assert.deepEqual(org, [['PAULS-CARE', 'TEST-NORTH', 'PAULS-HOME'], ['PAULS-CARE', 'TEST-NORTH', 'PENNY-LARCH'], ['PAULS-CARE', 'TEST-SOUTH', 'LITTLE-QUAY']]);
   const count = (sql) => { const n = new Map(); for (const [k, h] of Object.entries(H)) for (const r of h.all(sql)) n.set(r.n, [...(n.get(r.n) ?? []), k]); return Object.fromEntries([...n].filter(([, v]) => v.length > 1)); };
-  assert.deepEqual(count('SELECT display_name n FROM users'), { 'Helen Ainsworth': ['paul', 'penny', 'quay'], 'Gillian Frost': ['paul', 'penny', 'quay'], 'Imogen Hartley': ['paul', 'penny', 'quay'], 'Rowena Sharpe': ['paul', 'penny'] });
+  assert.deepEqual(count('SELECT display_name n FROM users'), { 'Helen Ainsworth': ['paul', 'penny', 'quay'], 'Gillian Frost': ['paul', 'penny', 'quay'], 'Imogen Hartley': ['paul', 'penny', 'quay'], 'Morgan Ellery': ['paul', 'penny', 'quay'], 'Rowena Sharpe': ['paul', 'penny'] });
   assert.deepEqual(count('SELECT full_name n FROM v_care_residents'), { 'Cerys Hallam': ['penny', 'quay'] }, 'only the one who moved');
   assert.deepEqual(count('SELECT nhs_number n FROM residents WHERE nhs_number IS NOT NULL'), {}); assert.deepEqual(count('SELECT id n FROM residents'), {});
 });
@@ -78,7 +78,7 @@ test('the joined totals are what the three records say', () => {
 test('falls and incidents are counted; safeguarding concerns and complaints are not there at all', () => {
   const of = (k) => Object.fromEntries(H[k].C.totals(U(k, 'Imogen Hartley')).filter((t) => /^2026-1[12]$/.test(t.month)).map((t) => [`${t.month.slice(5)} ${t.measure}`, t.value]));
   const seen = (k) => ['11 falls', '11 falls_hurt', '12 falls', '12 falls_hurt', '11 other_incidents', '12 other_incidents'].map((m) => of(k)[m]);
-  assert.deepEqual(seen('penny'), [2, 1, 1, 1, 0, 0], 'the safeguarding concern on 2 December does not show'); assert.deepEqual(seen('quay'), [1, 0, 0, 0, 1, 0]);
+  assert.deepEqual(seen('penny'), [2, 1, 1, 1, 0, 0], 'the safeguarding concern on 2 December does not show'); assert.deepEqual(seen('quay'), [1, 0, 1, 0, 1, 0]);
   const added = ['falls', 'pressure_ulcers', 'other_incidents'].reduce((n, m) => n + of('paul')[`11 ${m}`] + of('paul')[`12 ${m}`], 0);
   assert.equal(added, H.paul.one("SELECT count(*) n FROM incidents WHERE kind NOT IN ('safeguarding', 'complaint') AND outcome IS NOT 'error'").n); assert.ok(H.paul.one("SELECT count(*) n FROM incidents WHERE kind IN ('safeguarding', 'complaint')").n >= 3);
   for (const h of Object.values(H)) assert.ok(!Object.keys(h.C.MEASURES).some((m) => /safeguard|complaint/.test(m)));
@@ -104,6 +104,13 @@ test('each home\'s own reports tell its own story', () => {
   assert.deepEqual(rows(r('penny', 'falls'), 'again').map((c) => [c[0], c[2]]), [['Percival Stoat', 3]]); assert.deepEqual(rows(r('penny', 'falls'), 'times').map((c) => c[1]), [3, 0, 0, 0]);
   assert.deepEqual(rows(r('penny', 'dols', {}), 'refused').map((c) => c[0]), ['Clarence Obi']); assert.equal(facts(r('penny', 'safeguarding')).Open ?? facts(r('penny', 'safeguarding'))['Open now, whatever the date'], 1);
   assert.deepEqual(rows(r('quay', 'notify'), 'waiting').map((c) => [c[0], c[3]]), [['Incident 1: Medicine error', 17]]);
+});
+test('a report built once gives each home its own answer, and one still waits in Paul\'s Home', () => {
+  const got = (k, key) => { const u = U(k, MANAGER[k]); const r = H[k].C.reportsInUse(u).find((x) => x.report_key === key); return r && H[k].C.ownReport(u, r.id, { from: '2026-11-14', to: '2026-12-12' }); };
+  const n = (key) => Object.keys(H).map((k) => got(k, key)?.facts[0][1]); assert.deepEqual(n('falls-after-hospital'), [0, 0, 1]); assert.deepEqual(n('open-incidents'), [1, 0, 1]); assert.deepEqual(n('days-without-notes'), [undefined, 0, 1]);
+  assert.deepEqual(got('quay', 'days-without-notes').tables[0].rows.map((x) => x.cells), [['Wallace Tremaine', 'Lantern', 1, '2026-12-06', '2026-12-06']], 'days before the record began are not gaps'); assert.equal(got('quay', 'falls-after-hospital').tables[0].rows[0].cells[0], 'Sidney Cope');
+  assert.equal(H.paul.C.reportStep(U('paul', 'Fatima Iqbal'), H.paul.C.reportVersions(U('paul', 'Fatima Iqbal'))[0]), 'figures');
+  for (const h of Object.values(H)) for (const r of h.all("SELECT * FROM report_versions WHERE status = 'approved'")) assert.equal(new Set([r.written_by, r.safe_by, r.figures_by]).size, 3);
 });
 test('a late file is noticed, and a home that changes region keeps its past', () => {
   const late = join(dir, 'late.csv'); writeFileSync(late, readFileSync(fileOf('quay'), 'utf8').split('\r\n').filter((l) => !l.includes(',2026-12,')).join('\r\n'));

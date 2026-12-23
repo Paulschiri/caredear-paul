@@ -3,5 +3,6 @@ home: { name: "Little Quay House", code: LITTLE-QUAY, address: "3 Sample Wharf",
 company: { name: "Paul's Home Care Ltd (fictional)", code: PAULS-CARE }
 region: { name: "South", code: TEST-SOUTH }
 registered_manager: delphine.oakes@example.com
+it_lead: morgan.ellery@example.com
 safety_officer: { name: "Idris Penhallow", title: "registered nurse" }
 sign_off: ["delphine.oakes@example.com", "ieuan.prosser@example.com"]

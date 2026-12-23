@@ -7,6 +7,10 @@ region: { name: "North", code: NORTH }
 
 # The email of someone in people.csv whose role is manager.
 registered_manager: ruth.calloway@example.com
+
+# Whoever is responsible for IT: they decide what AI may be used for, and check every new report. Not the same person as
+# the registered manager. Their role in people.csv is it. Without this line AI stays off.
+it_lead: dev.ansell@example.com
 safety_officer: { name: "Idris Penhallow", title: "registered nurse" }
 
 # Who may approve care plans besides the nurses, by email. Leave it empty if nobody: []

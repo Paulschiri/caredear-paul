@@ -1,0 +1,9 @@
+{
+  "residents": { "file": "residents.csv", "columns": { "ref": "Client ID", "name": "Client name", "unit": "Wing" } },
+  "hospital": { "file": "hospital.csv", "columns": { "ref": "Client ID", "left_at": "Admitted", "back_at": "Discharged" } },
+  "incidents": {
+    "file": "accidents.csv",
+    "columns": { "number": "Ref", "ref": "Client ID", "kind": "Type", "happened_at": "When", "unit": "Wing", "harm": "Injury", "status": "State" },
+    "values": { "kind": { "Slip/trip/fall": "fall", "Medication": "medicine" }, "harm": { "No injury": "none", "First aid": "minor" }, "status": { "Open": "open", "Closed": "closed" } }
+  }
+}

@@ -10,7 +10,7 @@ Status: built for the first release, with made-up residents only. What was assum
 - **CSV and markdown copies** are generated for people, Excel and the home's AI. They are never the record.
 - **Most of it is reused.** Care adds 8 tables. Paul gained general tables for signatures, for who may use AI, and for the company, its homes and report requests.
 - **Nothing in the care record is overwritten.** Notes, assessments and care plan versions are added to, never edited.
-- **AI is optional, off by default and by name.** Nothing needs it. Only the registered manager and people they allow can use it, and every draft waits for a person to approve.
+- **AI is optional, off by default and by name.** Nothing needs it. Whoever is responsible for IT decides what it may be used for. On records, only the registered manager and people they allow can use it, and every draft waits for a person to approve.
 
 ## SQLite, not MySQL
 
@@ -135,7 +135,9 @@ Paul asks two questions: may this person see this resident, and may their role s
 
 A care plan is approved, and a review finished, only by someone with the `sign_off` right: a nurse, or a person named in `config.yaml`. Their name goes on it. Carers, seniors, nurses and finance reach only the care pages, not the general CRM.
 
-**AI is not in this table, because no role has it.** The registered manager allows people by name.
+**AI is not in this table, because no role has it.** Whoever is responsible for IT switches a use on, and the registered manager allows people by name.
+
+**Responsible for IT** is a ninth role. It sees how reports and AI are set up, and no resident, figure or incident. Managers see that page too.
 
 **Head office** is an eighth role. It sees no resident, no list of residents and no record: only the reports it asked for and the monthly totals. It can never be allowed to use AI.
 
@@ -180,6 +182,10 @@ Eight reports for the home itself, under **Reports** ([picture](pictures/fixed-r
 - Dates follow the home's own clock. Head office's monthly totals follow universal time, so the two can differ for a move within an hour of midnight at a month's end in summer.
 - **Not recorded yet:** DoLS conditions except as a note, visiting, staff absence, flu vaccination, and CQC notifications that are not about an incident, a death or DoLS, such as a change of manager.
 
+## Reports a home makes for itself
+
+A home can add its own report. Someone writes it, often with an AI assistant that sees only made-up cases. Then two other people approve it: whoever is responsible for IT, that it is safe to run, and the registered manager, that its figures are right. Every change goes the same way. The table `report_versions` itself refuses anything less. See [REPORTS.md](REPORTS.md).
+
 ## A home and its group
 
 **Each home has its own Paul.** The registered manager answers for that home's records, so they stay there. Paul refuses to start with two homes in one record, because access is by unit and the nurses of one home would see the residents of the other.
@@ -187,7 +193,7 @@ Eight reports for the home itself, under **Reports** ([picture](pictures/fixed-r
 | In the record | Holds |
 | --- | --- |
 | `org_units`, `org_unit_parents` | The company, its regions and the home, each with a code that never changes. Where a unit belongs is dated, so a change of region leaves past figures alone |
-| `post_holders` | Registered manager, clinical safety officer, nominated individual, regional manager, head of quality, data protection lead: who, and from when to when |
+| `post_holders` | Registered manager, clinical safety officer, nominated individual, regional manager, head of quality, data protection lead, responsible for IT: who, and from when to when |
 | `client_units` | Which home looks after each resident, with dates |
 | `report_requests` | What head office asked, why, and the manager's answer. The question never changes, and an answer is given once |
 | `user_unit_access` | **Not used yet.** What someone may see of a region or home, totals or records, once several homes can share a record |
@@ -201,12 +207,13 @@ Eight reports for the home itself, under **Reports** ([picture](pictures/fixed-r
 Paul hides sensitive notes from AI. In care, nearly everything is sensitive, so hiding it all would make AI useless, and showing it all would be wrong.
 
 1. **Off by default.** The home turns it on, after its own data protection assessment and with an AI account the home controls. The sample home has it on.
-2. **By name, not by role.** Only the person on record as registered manager can use it, and only they allow others: one person at a time, with a reason and an end date, to ask or also to draft. Not even the owner has it otherwise.
-3. **Separate views** (`v_ai_care_*`), cut down to the residents and information the person asking may see.
-4. **Drafts only,** of four kinds: an admission pack, a review summary, a plan change, and a letter about missing papers.
-5. **Every point has a source.** Each line of a review names the record it came from. The server refuses a draft that names a record which does not exist, belongs to another resident or has been corrected. It cannot tell whether the sentence is true, so the nurse sees the source beside it.
-6. **Recorded text is data.** A note containing instructions to the AI is quoted, not followed. The sample home has one to test this.
-7. **Never:** diagnose, give clinical advice, approve a plan, decide on an admission, or send anything.
+2. **Two keys.** Whoever is responsible for IT decides what AI may be used for, and it is off until they do. The registered manager decides who. Neither can do the other's part.
+3. **By name, not by role.** Only the person on record as registered manager can use it, and only they allow others: one person at a time, with a reason and an end date, to ask or also to draft. Not even the owner has it otherwise.
+4. **Separate views** (`v_ai_care_*`), cut down to the residents and information the person asking may see.
+5. **Drafts only,** of four kinds: an admission pack, a review summary, a plan change, and a letter about missing papers.
+6. **Every point has a source.** Each line of a review names the record it came from. The server refuses a draft that names a record which does not exist, belongs to another resident or has been corrected. It cannot tell whether the sentence is true, so the nurse sees the source beside it.
+7. **Recorded text is data.** A note containing instructions to the AI is quoted, not followed. The sample home has one to test this.
+8. **Never:** diagnose, give clinical advice, approve a plan, decide on an admission, or send anything.
 
 ## Signing
 

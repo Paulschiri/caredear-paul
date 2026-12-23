@@ -195,7 +195,52 @@ CREATE TABLE care_notices (
   CHECK (decision <> 'not_needed' OR reason IS NOT NULL)
 ) STRICT;
 
+-- ReportVersion: A report the home or its group made for itself, one row for each version. It is used only once two people who did not write it have approved it, and the table itself refuses anything less.
+CREATE TABLE report_versions (
+  id                   TEXT PRIMARY KEY CHECK (id GLOB 'rpv_*'),
+  report_key           TEXT NOT NULL,
+  version_no           INTEGER NOT NULL CHECK (version_no >= 1),
+  title                TEXT NOT NULL,
+  definition_json      TEXT NOT NULL CHECK (json_valid(definition_json)),
+  why                  TEXT NOT NULL,
+  ai_helped            INTEGER NOT NULL DEFAULT 0 CHECK (ai_helped IN (0, 1)),
+  written_by           TEXT NOT NULL REFERENCES users(id),
+  status               TEXT NOT NULL DEFAULT 'submitted' CHECK (status IN ('submitted', 'approved', 'replaced', 'turned_down', 'retired')),
+  safe_by              TEXT REFERENCES users(id),
+  safe_at              TEXT,
+  safe_note            TEXT,
+  figures_by           TEXT REFERENCES users(id),
+  figures_at           TEXT,
+  figures_note         TEXT,
+  closed_by            TEXT REFERENCES users(id),
+  closed_at            TEXT,
+  closed_why           TEXT,
+  version              INTEGER NOT NULL DEFAULT 1 CHECK (version >= 1),
+  created_at           TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  updated_at           TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  UNIQUE (report_key, version_no),
+  CHECK (safe_by IS NULL OR safe_by <> written_by),
+  CHECK (figures_by IS NULL OR (safe_by IS NOT NULL AND figures_by <> written_by AND figures_by <> safe_by)),
+  CHECK ((safe_by IS NULL) = (safe_at IS NULL)),
+  CHECK ((figures_by IS NULL) = (figures_at IS NULL)),
+  CHECK (status NOT IN ('approved', 'replaced', 'retired') OR figures_by IS NOT NULL),
+  CHECK (status IN ('submitted', 'approved') OR closed_at IS NOT NULL)
+) STRICT;
+
+-- AiUseDecision: What AI may be used for here, as decided by whoever is responsible for IT. Append-only: the latest row for each use counts, and with no row it is off.
+CREATE TABLE ai_use_decisions (
+  id                   TEXT PRIMARY KEY CHECK (id GLOB 'aiu_*'),
+  use                  TEXT NOT NULL CHECK (use IN ('records', 'reports')),
+  is_on                INTEGER NOT NULL CHECK (is_on IN (0, 1)),
+  reason               TEXT NOT NULL,
+  decided_by           TEXT NOT NULL REFERENCES users(id),
+  decided_at           TEXT NOT NULL,
+  created_at           TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+) STRICT;
+
 -- Indexes
+CREATE UNIQUE INDEX ux_report_versions_in_use ON report_versions(report_key) WHERE status = 'approved';
+CREATE UNIQUE INDEX ux_report_versions_waiting ON report_versions(report_key) WHERE status = 'submitted';
 CREATE UNIQUE INDEX ux_stays_open_resident ON stays(resident_id) WHERE to_at IS NULL;
 CREATE UNIQUE INDEX ux_stays_open_room ON stays(room_asset_id) WHERE to_at IS NULL;
 CREATE UNIQUE INDEX ux_resident_authorities_open ON resident_authorities(resident_id, person_id, kind) WHERE to_date IS NULL;
@@ -262,6 +307,18 @@ CREATE TRIGGER care_notices_no_delete BEFORE DELETE ON care_notices BEGIN SELECT
 CREATE TRIGGER care_notices_no_change BEFORE UPDATE ON care_notices
 WHEN NOT (OLD.redacted_at IS NULL AND NEW.redacted_at IS NOT NULL AND NEW.id IS OLD.id AND NEW.incident_id IS OLD.incident_id AND NEW.stay_id IS OLD.stay_id AND NEW.check_id IS OLD.check_id AND NEW.body IS OLD.body AND NEW.decision IS OLD.decision AND NEW.told_at IS OLD.told_at AND NEW.recorded_by IS OLD.recorded_by AND NEW.created_at IS OLD.created_at)
 BEGIN SELECT RAISE(ABORT, 'a changed decision is a new row'); END;
+
+CREATE TRIGGER report_versions_no_delete BEFORE DELETE ON report_versions BEGIN SELECT RAISE(ABORT, 'reports are never deleted'); END;
+
+CREATE TRIGGER report_versions_no_change BEFORE UPDATE ON report_versions
+WHEN NOT (NEW.id IS OLD.id AND NEW.report_key IS OLD.report_key AND NEW.version_no IS OLD.version_no AND NEW.title IS OLD.title AND NEW.definition_json IS OLD.definition_json AND NEW.why IS OLD.why AND NEW.ai_helped IS OLD.ai_helped AND NEW.written_by IS OLD.written_by AND NEW.created_at IS OLD.created_at
+    AND (OLD.safe_by IS NULL OR NEW.safe_by IS OLD.safe_by AND NEW.safe_at IS OLD.safe_at AND NEW.safe_note IS OLD.safe_note) AND (OLD.figures_by IS NULL OR NEW.figures_by IS OLD.figures_by AND NEW.figures_at IS OLD.figures_at AND NEW.figures_note IS OLD.figures_note)
+    AND ((OLD.status = 'submitted' AND NEW.status IN ('submitted', 'approved', 'turned_down')) OR (OLD.status = 'approved' AND NEW.status IN ('replaced', 'retired'))))
+BEGIN SELECT RAISE(ABORT, 'a changed report is a new version'); END;
+
+CREATE TRIGGER ai_use_decisions_no_delete BEFORE DELETE ON ai_use_decisions BEGIN SELECT RAISE(ABORT, 'decisions about AI are never deleted'); END;
+
+CREATE TRIGGER ai_use_decisions_no_change BEFORE UPDATE ON ai_use_decisions BEGIN SELECT RAISE(ABORT, 'a changed decision is a new row'); END;
 
 CREATE TRIGGER care_entries_corrects_own BEFORE INSERT ON care_entries WHEN NEW.corrects IS NOT NULL
   AND NOT EXISTS (SELECT 1 FROM care_entries o WHERE o.id = NEW.corrects AND o.resident_id = NEW.resident_id AND o.kind = NEW.kind)

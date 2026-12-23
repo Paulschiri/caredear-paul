@@ -7,7 +7,7 @@ import { createCare, guards } from './domain/index.mjs';
 import { actions } from './ai/actions.mjs';
 import { context, skills } from './ai/skills.mjs';
 import { documents, exports, holdBack } from './copies.mjs';
-import { registeredManager } from './domain/group.mjs';
+import { aiDecider } from './domain/own-reports.mjs';
 import { INFORMATION } from './information.mjs';
 import * as model from './model.mjs';
 import { screens } from './screens/index.mjs';
@@ -26,8 +26,9 @@ export default {
   documents,
   holdBack,
   aiOptIn: true,
-  // No role brings AI. The home's registered manager, on record as holding that post, decides who may use it.
-  aiManager: { title: 'registered manager', holder: registeredManager },
+  // No role brings AI. Two people hold the keys: whoever is responsible for IT says what it may be used for, and the
+  // home's registered manager says who may use it on residents' records. Without either, nobody can.
+  aiManager: { title: 'registered manager', holder: aiDecider },
   actions,
   skills,
   context,

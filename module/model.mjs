@@ -106,6 +106,22 @@ export const ENTITIES = [
     extra: ['CHECK ((incident_id IS NOT NULL) + (stay_id IS NOT NULL) + (check_id IS NOT NULL) = 1)', "CHECK ((decision = 'told') = (told_at IS NOT NULL))", "CHECK (decision <> 'not_needed' OR reason IS NOT NULL)"],
     notes: { body: 'A key from the pack: cqc, council, police, family and so on.', stay_id: 'For a death: the stay it ended.', check_id: 'For a DoLS outcome: the check that recorded it.' },
   },
+  {
+    id: 'ReportVersion', table: 'report_versions', prefix: 'rpv',
+    about: 'A report the home or its group made for itself, one row for each version. It is used only once two people who did not write it have approved it, and the table itself refuses anything less.',
+    cols: [id('rpv'), ['report_key', 'TEXT', 'NOT NULL'], ['version_no', 'INTEGER', 'NOT NULL CHECK (version_no >= 1)'], ['title', 'TEXT', 'NOT NULL'], ['definition_json', 'TEXT', 'NOT NULL CHECK (json_valid(definition_json))'], ['why', 'TEXT', 'NOT NULL'],
+      ['ai_helped', 'INTEGER', 'NOT NULL DEFAULT 0 CHECK (ai_helped IN (0, 1))'], ['written_by', 'TEXT', 'NOT NULL REFERENCES users(id)'], ['status', 'TEXT', "NOT NULL DEFAULT 'submitted' CHECK (status IN ('submitted', 'approved', 'replaced', 'turned_down', 'retired'))"],
+      ['safe_by', 'TEXT', 'REFERENCES users(id)'], ['safe_at', 'TEXT', ''], ['safe_note', 'TEXT', ''], ['figures_by', 'TEXT', 'REFERENCES users(id)'], ['figures_at', 'TEXT', ''], ['figures_note', 'TEXT', ''],
+      ['closed_by', 'TEXT', 'REFERENCES users(id)'], ['closed_at', 'TEXT', ''], ['closed_why', 'TEXT', ''], ...VERSIONED],
+    extra: ['UNIQUE (report_key, version_no)', 'CHECK (safe_by IS NULL OR safe_by <> written_by)', 'CHECK (figures_by IS NULL OR (safe_by IS NOT NULL AND figures_by <> written_by AND figures_by <> safe_by))', 'CHECK ((safe_by IS NULL) = (safe_at IS NULL))', 'CHECK ((figures_by IS NULL) = (figures_at IS NULL))',
+      "CHECK (status NOT IN ('approved', 'replaced', 'retired') OR figures_by IS NOT NULL)", "CHECK (status IN ('submitted', 'approved') OR closed_at IS NOT NULL)"],
+    notes: { definition_json: 'What it means, what it asks, and its made-up cases (docs/REPORTS.md).', safe_by: 'First approval: safe to run. Usually whoever is responsible for IT.', figures_by: 'Second approval: the figures are right. Usually the registered manager.' },
+  },
+  {
+    id: 'AiUseDecision', table: 'ai_use_decisions', prefix: 'aiu',
+    about: 'What AI may be used for here, as decided by whoever is responsible for IT. Append-only: the latest row for each use counts, and with no row it is off.',
+    cols: [id('aiu'), ['use', 'TEXT', "NOT NULL CHECK (use IN ('records', 'reports'))"], ['is_on', 'INTEGER', 'NOT NULL CHECK (is_on IN (0, 1))'], ['reason', 'TEXT', 'NOT NULL'], ['decided_by', 'TEXT', 'NOT NULL REFERENCES users(id)'], ['decided_at', 'TEXT', 'NOT NULL'], created],
+  },
 ].map(({ extra, ...e }) => ({ area: 'care', level: 'E', kind: 'table', ...e, tableExtra: extra ?? [] }));
 
 export const RELATIONS = [
@@ -116,6 +132,8 @@ export const RELATIONS = [
 ];
 
 export const INDEXES = [
+  "CREATE UNIQUE INDEX ux_report_versions_in_use ON report_versions(report_key) WHERE status = 'approved'",
+  "CREATE UNIQUE INDEX ux_report_versions_waiting ON report_versions(report_key) WHERE status = 'submitted'",
   'CREATE UNIQUE INDEX ux_stays_open_resident ON stays(resident_id) WHERE to_at IS NULL',
   'CREATE UNIQUE INDEX ux_stays_open_room ON stays(room_asset_id) WHERE to_at IS NULL',
   'CREATE UNIQUE INDEX ux_resident_authorities_open ON resident_authorities(resident_id, person_id, kind) WHERE to_date IS NULL',
@@ -159,6 +177,13 @@ export const TRIGGERS = [
   only('incident_entries', `OLD.redacted_at IS NULL AND NEW.redacted_at IS NOT NULL AND NEW.body = '[redacted]' AND ${same('id', 'incident_id', 'kind', 'occurred_at', 'recorded_by', 'created_at')}`, 'add a new incident entry instead'),
   never('care_notices', 'notices'),
   only('care_notices', `OLD.redacted_at IS NULL AND NEW.redacted_at IS NOT NULL AND ${same('id', 'incident_id', 'stay_id', 'check_id', 'body', 'decision', 'told_at', 'recorded_by', 'created_at')}`, 'a changed decision is a new row'),
+  never('report_versions', 'reports'),
+  // A changed report is a new version. An approval, once given, stays as it was given.
+  only('report_versions', `${same('id', 'report_key', 'version_no', 'title', 'definition_json', 'why', 'ai_helped', 'written_by', 'created_at')}
+    AND (OLD.safe_by IS NULL OR ${same('safe_by', 'safe_at', 'safe_note')}) AND (OLD.figures_by IS NULL OR ${same('figures_by', 'figures_at', 'figures_note')})
+    AND ((OLD.status = 'submitted' AND NEW.status IN ('submitted', 'approved', 'turned_down')) OR (OLD.status = 'approved' AND NEW.status IN ('replaced', 'retired')))`, 'a changed report is a new version'),
+  never('ai_use_decisions', 'decisions about AI'),
+  "CREATE TRIGGER ai_use_decisions_no_change BEFORE UPDATE ON ai_use_decisions BEGIN SELECT RAISE(ABORT, 'a changed decision is a new row'); END",
   // An entry can only correct one of the same resident and kind.
   `CREATE TRIGGER care_entries_corrects_own BEFORE INSERT ON care_entries WHEN NEW.corrects IS NOT NULL
   AND NOT EXISTS (SELECT 1 FROM care_entries o WHERE o.id = NEW.corrects AND o.resident_id = NEW.resident_id AND o.kind = NEW.kind)

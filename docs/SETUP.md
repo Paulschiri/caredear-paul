@@ -6,9 +6,9 @@ To set up a home from start to finish, follow [ROLLOUT.md](ROLLOUT.md). This pag
 
 ## Name who is responsible
 
-**The company that runs the home is responsible for the safe use of this software** ([what that means](SAFETY.md)). Two people have to be named: the **registered manager**, who has an account here, and the **clinical safety officer**, by name. They come from `home.yaml` when the home is made.
+**The company that runs the home is responsible for the safe use of this software** ([what that means](SAFETY.md)). Two people have to be named: the **registered manager**, who has an account here, and the **clinical safety officer**, by name. A third should be: whoever is **responsible for IT**, with an account of their own. They decide what AI may be used for and check every new report. Until they are named, AI stays off and no new report can be approved. They come from `home.yaml` when the home is made.
 
-To change either, the owner opens **Who is responsible for safe use** at the foot of the first page, then **Change who holds a post**. The one before stays in the history. Until both are named, and the registered manager has signed in, managers see a warning on the first page.
+To change one of them, the owner opens **Who is responsible for safe use** at the foot of the first page, then **Change who holds a post**. The one before stays in the history. Until the first two are named, and the registered manager has signed in, managers see a warning on the first page.
 
 ## The two folders
 
@@ -101,7 +101,7 @@ Restart Paul. **Nothing is emailed until the eSignKit account's owner approves i
 
 The agreement and the signer's name and email go to eSignKit, so the home needs a contract with it that covers personal data. Do not send a real person's agreement from this test version.
 
-## AI is off unless the registered manager wants it
+## AI is off until two people want it
 
 Everything works without AI. To make it possible, whoever looks after the server adds this and restarts Paul:
 
@@ -109,15 +109,15 @@ Everything works without AI. To make it possible, whoever looks after the server
 ai: { enabled: true }
 ```
 
-Even then, **no role brings AI with it**, not even the owner's. Only the registered manager can use it, and only they decide who else may:
+Even then, **no role brings AI with it**, not even the owner's. It takes two people, who cannot be the same:
 
-1. The registered manager opens **Proposals**, then **Who may use AI**.
-2. They choose one person, what it is for, and how long: a year at most. The person may **ask questions and make reports**, or **also draft changes** for someone to approve.
+1. Whoever is **responsible for IT** opens **Set-up** and switches on a use, with a reason. *Writing reports from made-up cases* sends no resident's information anywhere. *Asking about residents' records* does. They see no resident themselves, and cannot use AI on records.
+2. For records, the **registered manager** then opens **Proposals**, then **Who may use AI**. Only they can use it, and only they decide who else may. They choose one person, what it is for, and how long: a year at most. The person may **ask questions and make reports**, or **also draft changes** for someone to approve.
 3. That person makes their own key under **Connect your AI assistant**. It ends when the permission ends.
 
 - Being allowed never shows anyone more than they could already see.
 - **Head office can never be allowed.** Paul refuses the role `head_office`.
-- **Withdraw** stops the person's assistant at once. If the home names another registered manager, every permission stops until the new one gives it again.
+- **Withdraw** stops the person's assistant at once. If IT switches the use off, it stops for everyone, the registered manager too. If the home names another registered manager, every permission stops until the new one gives it again.
 - Everything an assistant asks is logged, and managers can read the log.
 - **What an assistant reads goes to the company that runs it.** The home needs a contract that covers health records, and a data protection assessment, before using it with real people.
 - Paul cannot stop someone copying words or files into another AI tool. The home's own rules have to cover that.

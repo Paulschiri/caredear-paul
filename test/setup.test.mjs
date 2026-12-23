@@ -25,7 +25,7 @@ const problems = async (...a) => { try { await run(...a); } catch (e) { return e
 test('a new home is made from the lists, and the first day works', async () => {
   lists = folder(); const home = join(root, 'elm');
   assert.equal((await run('new', lists, home, { check: true, clock })).written, undefined); assert.ok(!existsSync(home), 'a check writes nothing');
-  assert.deepEqual(await run('new', lists, home, { practice: true, clock }), { home: 'Elm Lodge', units: 2, rooms: 9, people: 10 });
+  assert.deepEqual(await run('new', lists, home, { practice: true, clock }), { home: 'Elm Lodge', units: 2, rooms: 9, people: 11 });
   assert.deepEqual(await run('residents', lists, home, { check: true, clock }), { residents: 3 }); assert.deepEqual(await run('residents', lists, home, { clock }), { residents: 3 });
   const app = await openApp({ dir: join(home, 'server'), clock, devSignIn: true, workers: true, projectorOptions: { debounceMs: 5 }, log: () => {} });
   const srv = createServer((q, r) => app.handle(q, r)); await new Promise((ok) => srv.listen(0, '127.0.0.1', ok)); const base = `http://127.0.0.1:${srv.address().port}`;

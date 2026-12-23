@@ -170,5 +170,5 @@ export function fixed(b, whole) {
     // The number of the last change in the record. The same number and dates give the same report.
     return { key, ...FIXED[key], period: p, today, made_at: iso(clock()), entry: one('SELECT max(seq) n FROM audit_log').n ?? 0, problem: null, ...made };
   }
-  return { fixedReports, fixedReport };
+  return { fixedReports, fixedReport, period };
 }
