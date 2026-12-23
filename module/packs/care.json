@@ -1,0 +1,96 @@
+{
+  "key": "care",
+  "title": "Care homes (England)",
+  "version": 1,
+  "team_roles": ["admissions lead", "nurse", "manager", "finance"],
+  "relationship_kinds": ["family of", "referred by"],
+  "client_metadata_schema": {
+    "business": { "type": "object", "additionalProperties": false, "properties": {} },
+    "household": { "type": "object", "additionalProperties": false, "properties": {} },
+    "person": { "type": "object", "additionalProperties": false, "properties": {} }
+  },
+  "pipelines": {
+    "admissions": {
+      "item_type": "deal",
+      "stages": ["enquiry", "show_round", "assessment", "decision", "pack", "signed", "moved_in"],
+      "won": ["moved_in"],
+      "details_schema": {
+        "type": "object", "additionalProperties": false, "required": ["documents_needed"],
+        "properties": {
+          "source": { "enum": ["family", "social worker", "hospital", "website", "phone", "other"] },
+          "funding": { "enum": ["Self-funded", "Local authority", "Local authority with top-up", "NHS continuing healthcare", "Not known yet"] },
+          "nursing_contribution": { "type": "boolean" },
+          "stay_kind": { "enum": ["permanent", "respite", "trial"] },
+          "need": { "type": "string" },
+          "room_asset_id": { "type": "string", "pattern": "^ast_" },
+          "documents_needed": { "type": "array", "items": { "type": "string" } },
+          "not_needed": { "type": "object" },
+          "moved_in_without": { "type": "string" }
+        }
+      }
+    },
+    "agreements": {
+      "item_type": "agreement",
+      "stages": ["draft", "signing", "in_force", "ended"],
+      "closed": ["ended"],
+      "details_schema": {
+        "type": "object", "additionalProperties": false,
+        "properties": {
+          "funding": { "enum": ["Self-funded", "Local authority", "Local authority with top-up", "NHS continuing healthcare", "Not known yet"] },
+          "nursing_contribution": { "type": "boolean" },
+          "start_date": { "type": "string", "format": "date" },
+          "end_date": { "type": "string", "format": "date" },
+          "admission_id": { "type": "string", "pattern": "^wki_" },
+          "replaces_id": { "type": "string", "pattern": "^wki_" },
+          "reason": { "type": "string" }
+        }
+      }
+    }
+  },
+  "check_kinds": {
+    "care_started": { "title": "Care started with first plans in use", "subject": "person" },
+    "care_review": { "title": "Monthly care review", "subject": "person" },
+    "consent_review": { "title": "Consents and authorities reviewed", "subject": "person" },
+    "dols": { "title": "Deprivation of liberty authorised", "subject": "person", "evidence": "The authorisation" },
+    "dols_application": { "title": "Deprivation of liberty applied for", "subject": "person", "evidence": "The application" },
+    "authority_document": { "title": "Authority document seen", "subject": "person", "evidence": "Copy of the document" },
+    "needs_decision": { "title": "Can the home meet this person's needs?", "subject": "work_item" },
+    "admission_document": { "title": "Admission document received", "subject": "work_item", "evidence": "The document" }
+  },
+  "obligation_rules": [
+    { "key": "first_care_review", "kind": "care_review", "title": "First care review", "on": { "check": "care_started" }, "due": { "days": 28 }, "task": { "before_days": 7, "title": "First care review" }, "met_by": { "check": "care_review" } },
+    { "key": "monthly_care_review", "kind": "care_review", "title": "Monthly care review", "on": { "check": "care_review" }, "due": { "months": 1 }, "task": { "before_days": 7, "title": "Monthly care review" }, "met_by": { "check": "care_review" } },
+    { "key": "dols_expiry", "kind": "dols", "title": "Deprivation of liberty authorisation expires", "on": { "check": "dols" }, "due": { "at": "expires" }, "task": { "before_days": 42, "title": "Apply to renew the deprivation of liberty authorisation" }, "met_by": { "check": "dols" } },
+    { "key": "first_consent_review", "kind": "consent_review", "title": "Review consents and authorities", "on": { "check": "care_started" }, "due": { "months": 12 }, "task": { "before_days": 28, "title": "Review consents and authorities" }, "met_by": { "check": "consent_review" } },
+    { "key": "yearly_consent_review", "kind": "consent_review", "title": "Review consents and authorities", "on": { "check": "consent_review" }, "due": { "months": 12 }, "task": { "before_days": 28, "title": "Review consents and authorities" }, "met_by": { "check": "consent_review" } }
+  ],
+  "retention": [],
+  "care": {
+    "areas": {
+      "about_me": "About me", "communication": "Communication", "mobility": "Mobility", "falls": "Falls", "skin": "Skin", "nutrition": "Eating and drinking", "continence": "Continence",
+      "personal_care": "Personal care", "mental_capacity": "Mental capacity and decisions", "medication": "Help with medicines", "distress": "Distress and comfort", "diabetes": "Diabetes", "end_of_life": "End of life wishes"
+    },
+    "first_plans": ["about_me", "communication", "mobility", "falls", "skin", "nutrition", "continence", "personal_care", "mental_capacity"],
+    "note_types": { "daily_note": "Daily note", "movement": "Moves in and out" },
+    "later_note_types": { "fluid": "Drinks", "food": "Meals", "reposition": "Repositioning", "weight": "Weight", "incident": "Incident", "med_event": "Medicines", "task_done": "Care tasks" },
+    "shifts": { "day": ["08:00", "20:00"], "night": ["20:00", "08:00"] },
+    "assessment_tools": { "pre_admission": "Assessment before moving in", "falls_risk": "Falls risk", "must": "Malnutrition risk", "waterlow": "Pressure ulcer risk", "capacity": "Capacity for a decision" },
+    "scored_tools": ["falls_risk", "must", "waterlow"],
+    "documents": {
+      "care_needs_assessment": { "title": "Care needs assessment", "before_moving_in": true },
+      "medicines_list": { "title": "Current medicines list from the GP or hospital", "before_moving_in": true },
+      "gp_summary": { "title": "GP summary", "before_moving_in": true },
+      "identity": { "title": "Proof of identity", "before_moving_in": false },
+      "funding_confirmation": { "title": "Confirmation of who pays", "before_moving_in": true },
+      "authority_copy": { "title": "Copy of any power of attorney or deputyship", "before_moving_in": false },
+      "resuscitation_form": { "title": "Resuscitation form, if there is one", "before_moving_in": false }
+    },
+    "consents": {
+      "care_and_treatment": "Care and support as in the plan", "sharing_with_professionals": "Sharing records with the GP and other professionals", "sharing_with_family": "Telling named family about care",
+      "photographs": "Photographs for the care record", "photographs_public": "Photographs in newsletters or online"
+    },
+    "authorities": {
+      "next_of_kin": "Next of kin", "lpa_health": "Attorney: health and welfare", "lpa_finance": "Attorney: property and money", "deputy_health": "Deputy: health and welfare", "deputy_finance": "Deputy: property and money", "advocate": "Advocate"
+    }
+  }
+}

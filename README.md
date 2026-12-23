@@ -1,0 +1,69 @@
+# Caredear Paul
+
+**Admissions and care management for care homes, on a record the home owns.** It adds a care module to [Paul](https://github.com/Paulschiri/paul), a lightweight CRM that runs on your own computer.
+
+> **Not for real residents yet.** Backups, a clinical safety case and an outside security test are still to come. Use it with made-up people only.
+
+![An admission: what is left to do before Hyacinth Campbell can move in](docs/pictures/admission.png)
+
+## Try it
+
+You need [Node.js 22](https://nodejs.org) and Git. There is nothing else to install.
+
+```sh
+git clone https://github.com/Paulschiri/paul
+git clone https://github.com/Paulschiri/caredear-paul
+cd caredear-paul
+npm start
+```
+
+The first start builds **Paul's Home**, a made-up home with 47 residents and a month of notes. It takes about ten seconds. Then open <http://localhost:8090>, pick who to be, and follow the [ten-minute walk-through](docs/WALKTHROUGH.md).
+
+## What it does
+
+| | |
+| --- | --- |
+| **Admissions** | From the first call to moving in: assessment, the nurse's decision, papers, agreement, signing, room |
+| **Daily notes** | Written on a phone. A mistake is corrected with a reason, and both versions stay |
+| **Care plans** | One for each area of care, with versions, sign-off and assessments |
+| **Monthly reviews** | The month's notes beside the plan, and a reminder when the next one is due |
+| **Consents** | Who may decide, and whether anyone has seen the document that says so |
+| **Copies** | CSV files for Excel, and a handover sheet for each unit to print |
+| **AI help (optional)** | Your own assistant reads what you may see and drafts. Every line names its source, and a person decides |
+
+<img src="docs/pictures/phone.png" width="260" alt="A resident's page on a phone"> <img src="docs/pictures/ai-draft.png" width="560" alt="An AI draft of a review, with its source shown above it">
+
+## What it does not do
+
+Medicines, food and drink charts, incident forms, alerts, staff rotas, billing, NHS connections, family access and working offline. It gives no clinical advice. It has not been checked in full against the NHS data standard ([what we know](docs/DATA-STANDARD.md)).
+
+## How it works
+
+1. **The home owns the record.** One SQLite file on a computer the home controls. Leaving means copying a file.
+2. **Always readable.** CSV and text copies are kept up to date beside it.
+3. **Nothing is quietly changed.** Notes and plans are added to, never overwritten, and a chained log shows whether anyone altered the file.
+4. **AI drafts, a person decides.** AI is off until the home turns it on.
+5. **Few moving parts.** Plain JavaScript, no dependencies, no build step.
+
+## Read more
+
+- [The design](docs/CARE-DESIGN.md) and [the data](docs/CARE-DATA.md)
+- [The build plan](docs/BUILD-PLAN.md): what is done and what comes next
+- [What we assumed](docs/ASSUMPTIONS.md): please tell us where we are wrong
+- [Setting up a home](docs/SETUP.md): folders, permissions, encryption, online signing, AI
+- [Clinical safety](docs/SAFETY.md): who is responsible, with made-up examples
+- [Paul's Home](samples/README.md): the made-up people and their stories
+
+## Check it
+
+```sh
+npm run check
+```
+
+It checks that Paul is the version named in [paul.json](paul.json), then runs every test. They use no AI and no internet.
+
+## Licence and name
+
+AGPL-3.0-or-later: see [LICENSE](LICENSE). To help, see [CONTRIBUTING.md](CONTRIBUTING.md). For a security problem, [SECURITY.md](SECURITY.md).
+
+Named in memory of Paul, the founder's father, who died in 2026.

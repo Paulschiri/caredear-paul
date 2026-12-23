@@ -1,0 +1,36 @@
+# Checks the module against the exact Paul pinned in paul.json. Needs the paul repository to be readable from here.
+name: Tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: caredear-paul
+      - id: pin
+        run: echo "commit=$(node -p "require('./caredear-paul/paul.json').commit")" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/paul
+          ref: ${{ steps.pin.outputs.commit }}
+          path: paul
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm run sample
+        working-directory: caredear-paul
+      - run: npm run check
+        working-directory: caredear-paul

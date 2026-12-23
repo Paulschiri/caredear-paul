@@ -1,0 +1,20 @@
+{
+  "name": "caredear-paul",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A care module for Paul: admissions and care management on a record the home owns.",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "paul": "node tools/paul.mjs",
+    "pin": "node tools/paul.mjs --pin",
+    "schema": "node --no-warnings tools/schema.mjs",
+    "test": "node --no-warnings --test test/*.test.mjs",
+    "check": "npm run paul && node --no-warnings tools/schema.mjs --check && npm test",
+    "start": "node tools/start.mjs",
+    "sample": "node tools/sample-home/make.mjs",
+    "pictures": "node --no-warnings tools/screenshots.mjs --save",
+    "ai-test": "node --no-warnings tools/ai-test/run.mjs"
+  }
+}

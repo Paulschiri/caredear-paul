@@ -1,0 +1,10 @@
+# Generated sample homes: rebuild with node tools/sample-home/make.mjs
+samples/*/
+samples/*.answers.md
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+# Made for a review, not for the project
+docs/architecture/
+docs/archive/
