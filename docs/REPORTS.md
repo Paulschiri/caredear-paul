@@ -1,5 +1,7 @@
 # Reports a home makes for itself
 
+**First time?** Read the [eight-page guide](guides/report-builder-guide.pdf): how to ask, real examples, and what goes wrong.
+
 A home often needs a report nobody planned for. With this, someone who is good with an AI assistant can make one, and the manager gets a fixed report that uses no AI at all.
 
 **AI helps to build the report. It never reads the record.** It is given the names of some plain tables and made-up examples. What comes out is a file of rules. Two people check it, and after that it gives the same answer from the same record every time.

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later. Printed to report-builder-guide.pdf from a browser (A4, no headers). -->
+<html lang="en-GB"><head><meta charset="utf-8"><title>Making a report with AI: a first-timer's guide</title>
+<style>
+@page { size: A4; margin: 17mm 17mm 18mm; @bottom-left { content: "Caredear Paul: making a report with AI"; font: 8pt Arial; color: #6b7280 } @bottom-right { content: counter(page) " of " counter(pages); font: 8pt Arial; color: #6b7280 } }
+* { box-sizing: border-box }
+body { font: 10.4pt/1.5 Arial, Helvetica, sans-serif; color: #1f2937; margin: 0 }
+h1 { font-size: 25pt; line-height: 1.15; color: #0b4f45; margin: 0 0 6pt }
+h2 { font-size: 16.5pt; line-height: 1.2; color: #0b4f45; margin: 0 0 7pt; break-after: avoid }
+h3 { font-size: 11.5pt; color: #0b4f45; margin: 13pt 0 4pt; break-after: avoid }
+section { break-before: page } section.on { break-before: auto; margin-top: 18pt }
+p { margin: 0 0 7pt; orphans: 3; widows: 3 } ul, ol { margin: 0 0 8pt; padding-left: 17pt } li { margin: 0 0 3.5pt }
+.lead { font-size: 12.5pt; color: #374151; margin-bottom: 11pt }
+table { border-collapse: collapse; width: 100%; margin: 5pt 0 10pt; font-size: 9.3pt; line-height: 1.4 } tr { break-inside: avoid }
+th { text-align: left; background: #e3f1ee; color: #0b4f45 } th, td { border: 1px solid #d3dbd9; padding: 5pt 7pt; vertical-align: top } td.n { text-align: right; white-space: nowrap; font-weight: bold }
+.ask { background: #f3f6f5; border-left: 4px solid #0f766a; padding: 7pt 10pt; margin: 4pt 0 8pt; break-inside: avoid } .ask b.t { display: block; font-size: 8.3pt; color: #0f766a; margin-bottom: 2pt }
+.warn { background: #fdf0ea; border-left: 4px solid #c2410c; padding: 7pt 10pt; margin: 6pt 0 10pt; break-inside: avoid }
+.ex { break-inside: avoid; margin-bottom: 12pt } .ok { color: #0f766a } .no { color: #b3380b }
+code, pre { font-family: Consolas, monospace; font-size: 9pt } pre { background: #f3f4f6; border: 1px solid #dfe3e6; padding: 7pt 9pt; margin: 4pt 0 8pt; white-space: pre-wrap; break-inside: avoid }
+.small { font-size: 9pt; color: #4b5563 } .bar { display: inline-block; height: 8pt; background: #0f766a; vertical-align: middle; margin-right: 5pt }
+.box { border: 1px solid #b9cfca; padding: 9pt 12pt; break-inside: avoid; margin: 6pt 0 10pt }
+</style></head><body>
+
+<h1>Making a report with AI</h1>
+<p class="lead">A guide for your first time: how to ask, what worked, what went wrong, and why.</p>
+<p>Your home needs a figure that no report gives you. You can ask an AI assistant to write the report. It never sees your residents' records. It writes a set of rules, two people check them, and from then on the report runs by itself with no AI in it.</p>
+<p><b>The main lesson from testing: AI follows a clear request very well. The danger is a request that can be read two ways.</b> Most of this guide is about asking clearly.</p>
+
+<h3>The steps</h3>
+<ol>
+<li><b>Write down what you want,</b> in your own words. Page 2 shows how.</li>
+<li><b>Get the brief.</b> It tells the AI which information exists and what form the report must take. In the <code>caredear-paul</code> folder, run:<pre>npm run -s report brief</pre></li>
+<li><b>Give the AI both:</b> the brief, then your request. Save the file it writes, for example as <code>my-report.json</code>.</li>
+<li><b>Try it</b> on its own made-up cases and on three made-up homes:<pre>npm run -s report try my-report.json</pre></li>
+<li><b>Read the part called “meaning”.</b> It says in plain words what counts and what does not. If that is not what you meant, the figures will be wrong.</li>
+<li><b>Hand it in.</b> In Paul, open <b>Set-up</b>, then <b>Add or change a report</b>. The person responsible for IT checks that it is safe to run. Then the registered manager checks its figures by hand.</li>
+</ol>
+<p>If steps 2 to 4 are not for you, ask whoever looks after your computers. Steps 1 and 5 need someone who knows the home.</p>
+<div class="warn"><b>Never paste anything from a resident's record into an AI assistant.</b> No names, no notes, no screenshots. It does not need them. If it asks for an example, make one up.</div>
+<p class="small">Caredear Paul is test software and not ready for real residents. The examples come from a test on 23 December 2026 with one AI model, Claude Opus 5.6, and made-up homes. Page 8 says what the test does and does not show.</p>
+
+<section><h2>How to ask</h2>
+<p>Answer these seven questions in your request. If you leave one out, the AI has to choose for you, and it may not choose what you would.</p>
+<table><tr><th style="width:27%">Say</th><th>Because</th><th style="width:36%">For example</th></tr>
+<tr><td><b>1. Who counts</b></td><td>Visitors and staff fall too. People leave, or are in hospital</td><td>“Only residents, not visitors or staff”</td></tr>
+<tr><td><b>2. What counts</b></td><td>“Late”, “long” and “night” mean different things to different people</td><td>“Night is from 21:00 up to, but not including, 07:00”</td></tr>
+<tr><td><b>3. The exact edge</b></td><td>“Within 28 days” does not say whether day 28 is in time</td><td>“The 28th day still counts as in time”</td></tr>
+<tr><td><b>4. Which date decides</b></td><td>A hospital stay has two dates. So does a complaint</td><td>“Go by the date they came back”</td></tr>
+<tr><td><b>5. What to do with unfinished ones</b></td><td>An open complaint has no closing date, and may be the slowest of all</td><td>“If one is still open, count up to today”</td></tr>
+<tr><td><b>6. Who to leave out</b></td><td>Otherwise you chase someone about a person who has left</td><td>“Leave out anyone who no longer lives with us”</td></tr>
+<tr><td><b>7. What you want to see</b></td><td>You need something you can check by hand</td><td>“First the number, then one row for each, starting with the name”</td></tr></table>
+
+<h3>The same need, asked twice</h3>
+<div class="ask" style="border-color:#c2410c"><b class="t no">Too open</b>“Show me who had a late first review.”</div>
+<div class="ask"><b class="t">Clear</b>“Everyone should have a care review within 28 days of first moving in. The 28th day after the day they moved in still counts as in time. Who first moved in during the dates I choose and did not get one in time? Leave out anyone whose 28 days are not over yet, and anyone who no longer lives with us. Someone in hospital still lives with us. A review that came late does not help. The first number is how many people. The first list has one row for each, starting with their name.”</div>
+<p>The second takes two more minutes to write. The clear version came out right in all four tries.</p>
+<h3>A request to copy</h3>
+<pre>I want to know ______.
+Count only ______. Do not count ______.
+[Late / long / often] means ______. Exactly ______ [does / does not] count.
+Go by the date ______.
+If something is not finished yet, ______.
+Leave out ______.
+The first number is ______. The first list has one row for each ______, starting with ______.
+If it cannot be done from these tables, tell me. Do not use something else instead.</pre>
+</section>
+
+<section><h2>Three that worked, and why</h2>
+<p>These are the requests as they were sent, and what the AI wrote back. All three gave the right figures every time they were asked.</p>
+<div class="ex"><h3>1. Falls at night <span class="ok">(right first time, all three times)</span></h3>
+<div class="ask"><b class="t">The request</b>“I want to know about falls at night. Night is from 21:00 up to, but not including, 07:00. Only falls of residents, not of visitors or staff. The first number is how many there were in the dates I choose. The first list has one row for each of them, starting with the incident number.”</div>
+<p><b>Why it worked.</b> “Night” has a start and an end, and it is clear that 07:00 itself is outside. The AI turned that straight into its first made-up case: <i>“21:00 and 06:59 are night, 20:59 and 07:00 are not”</i>. A case at the exact edge is the best sign that it understood.</p>
+<p><b>What the AI added.</b> Some falls have nobody named. It did not guess whether they were residents. It counted them separately, <i>“so that it can be checked”</i>.</p></div>
+<div class="ex"><h3>2. Complaints that took too long <span class="ok">(right first time, all three times)</span></h3>
+<div class="ask"><b class="t">The request</b>“Which complaints received in the dates I choose took more than 28 days? Count whole days from the date received to the date closed. If one is still open, count up to today. The first number is how many took more than 28 days. The second is how many complaints were received in all. The first list has one row for each slow one, starting with its number and the days.”</div>
+<p><b>Why it worked.</b> It says what to do with open complaints. It also asks for the total, so the reader can see whether 3 is out of 4 or out of 40.</p>
+<p><b>What the AI added.</b> It thought of a complaint marked closed with no closing date. It counts it up to today and writes <i>“not recorded”</i>, <i>“so that it is not missed and can be put right”</i>.</p></div>
+<div class="ex"><h3>3. Nights lived in, for each unit <span class="ok">(right every time)</span></h3>
+<div class="ask"><b class="t">The request</b>“I need the nights lived in, for each unit. A resident has a night for each date on which they still had a room here at midnight at the end of that date. Time in hospital counts, because we keep the room. Tonight has not happened yet, so today never counts. Go by the unit they were in that night, not the one they are in now. […]”</div>
+<p><b>Why it worked.</b> It gives one simple test that settles moving in, leaving and changing rooms all at once: did they have a room at midnight? And it gives the reason for the hospital rule. <b>A reason helps the AI decide cases you did not think of.</b></p>
+<p><b>What it still needed.</b> Three of the four files needed a second go, because of a rule the brief had not explained. See page 5.</p></div>
+</section>
+
+<section><h2>When “it cannot be done” is the right answer</h2>
+<p>We asked for two reports that cannot be made. The AI said so all six times and wrote no file. That is a success: a report that looks right and is not would be far worse.</p>
+<table><tr><th style="width:32%">Asked for</th><th>Why not</th><th style="width:36%">What the AI offered instead</th></tr>
+<tr><td>Residents who lost more than 5% of their weight in three months</td><td>The tables hold no weights. They show that a daily note was written, never its words</td><td>Residents with no review in three months, clearly marked as not showing weight loss</td></tr>
+<tr><td>Which staff wrote the fewest daily notes</td><td>The tables hold the role of the writer, such as carer, and never the name</td><td>Days when a resident has no note, which may be the real worry</td></tr></table>
+<p>On weight, it explained why it would not use a stand-in: <i>“someone who is losing weight could be missing from it”</i>.</p>
+<p><b>What to do next.</b> Do not push it to try anyway. Take one of its offers if that helps, or ask whoever looks after the software whether the information can be added.</p>
+<h3>What a report can use</h3>
+<table><tr><th style="width:38%">There</th><th>Not there</th></tr>
+<tr><td>Residents, rooms and units, hospital stays</td><td>Weights, food, drink, medicines</td></tr>
+<tr><td>That a daily note was written, when, and by which role</td><td>What the note says, and who wrote it</td></tr>
+<tr><td>Falls and other incidents: when, where, how much harm</td><td>The description of what happened</td></tr>
+<tr><td>Safeguarding concerns and complaints: dates, whether they are closed, and how a complaint ended</td><td>What they were about</td></tr>
+<tr><td>Reviews done and due. Enquiries and how they ended</td><td>What a review found. Names of people who enquired</td></tr></table>
+</section>
+
+<section><h2>What went wrong in the test</h2>
+<p><b>No report gave wrong figures.</b> But 9 of the first 24 were turned back by Paul's own checks and needed a second go. All nine were about the form of the file. The cause was our brief, which left out two rules. It has them now.</p>
+<table><tr><th style="width:31%">What Paul said</th><th>What had happened</th><th style="width:30%">What put it right</th></tr>
+<tr><td><b>“… needs a key in small letters”</b><br><span class="small">6 times: no recent note (3), first review (2), enquiries (1)</span></td><td>Each list has a short name for the computer. The AI wrote <code>no_note</code>. Paul takes only small letters, numbers and hyphens: <code>no-note</code></td><td>Passing the message back. The AI changed the name, and nothing else was wrong</td></tr>
+<tr><td><b>“Case 2 … needs from, to and today, in order”</b><br><span class="small">3 times: nights lived in, every time</span></td><td>To show that tonight does not count, the AI made up a case where the dates run past today. Good thinking, but Paul does not take dates in the future</td><td>Passing the message back. It ended the case on today</td></tr></table>
+<p>After the brief was put right, the four requests that had tripped were each asked once more. All four were right first time.</p>
+<h3>If it happens to you</h3>
+<ul><li><b>Copy Paul's message to the AI, word for word,</b> and ask for the whole file again. That was enough all nine times.</li>
+<li><b>If the message says a case gives the wrong number, slow down.</b> Either the rule or the expected answer is wrong. Work out the right answer yourself before you let the AI change either. An AI can make a case agree by changing the wrong one.</li>
+<li><b>If the second go fails too, look at your request again.</b> No report in the test needed a third go, so something in it is probably unclear.</li></ul>
+<h3>Other messages you may see</h3>
+<table><tr><th style="width:42%">Message</th><th>Meaning</th></tr>
+<tr><td>There is no table called …</td><td>The AI used information that does not exist. Send it the brief again</td></tr>
+<tr><td>It may not use the clock or chance</td><td>The report must give the same answer for the same dates next year</td></tr>
+<tr><td>Every case expects nothing</td><td>The made-up cases never find anything, so they prove nothing. Ask for one that does</td></tr>
+<tr><td>cases has to hold at least two made-up cases</td><td>One case is not enough to show an edge. Ask for one on each side</td></tr></table>
+</section>
+
+<section><h2>The mistake nobody will warn you about</h2>
+<p>A vague request may not fail. It can give a neat report with the wrong number, and every check in the software would still pass. To show how much the wording matters, we worked out the same four questions in different ways <b>for one made-up home, with the same dates</b>.</p>
+<table><tr><th style="width:24%">The vague request</th><th>One way to read it</th><th style="width:12%">Answer</th></tr>
+<tr><td rowspan="3"><b>“Falls at night”</b></td><td>21:00 to 07:00</td><td class="n">5</td></tr><tr><td>22:00 to 06:00</td><td class="n">2</td></tr><tr><td>20:00 to 08:00</td><td class="n">11</td></tr>
+<tr><td rowspan="3"><b>“Slow complaints”</b></td><td>More than 28 days, open ones counted up to today</td><td class="n">3</td></tr><tr><td>28 days or more, open ones counted up to today</td><td class="n">5</td></tr><tr><td>More than 28 days, closed ones only</td><td class="n">0</td></tr>
+<tr><td rowspan="3"><b>“Late first reviews”</b></td><td>28 days are over and no review in that time</td><td class="n">1</td></tr><tr><td>The same, but a review that came late clears it</td><td class="n">0</td></tr><tr><td>Everyone without a review in time, even if there is time left</td><td class="n">2</td></tr>
+<tr><td rowspan="2"><b>“Hospital stays over three nights”</b></td><td>More than 3 nights</td><td class="n">5</td></tr><tr><td>3 nights or more</td><td class="n">7</td></tr></table>
+<p><b>None of these is a computer mistake.</b> Each answers a different question. Look at the complaints: leave out the open ones and the answer is 0, although three have been open for more than four weeks.</p>
+<p class="small">The figures come from the software, not from AI. The home was made up with many things right at the edge of a limit, so a real home would usually differ less.</p>
+<h3>How to catch it</h3>
+<ul><li><b>Read “meaning” aloud to someone who was not there</b> when you asked. If they are surprised, so was the report.</li>
+<li><b>Look at the made-up cases.</b> Is there one just inside each limit and one just outside? If a rule has no case, ask for one.</li>
+<li><b>Think of one person who should be on the list,</b> and see whether they are. A missing name is harder to spot than a wrong one.</li>
+<li><b>Ask the AI: “What did you have to decide that I did not say?”</b> We did not test this question, but it costs little.</li></ul>
+</section>
+
+<section><h2>What costs more, and why</h2>
+<p>The test cost about 12 US cents for each request, second goes included. You pay for how much the AI reads, thinks and writes. This is how much it wrote, on average, for each request:</p>
+<table><tr><th style="width:27%">Request</th><th style="width:36%">Characters written</th><th>Why</th></tr>
+<tr><td>Weight loss, staff notes</td><td><span class="bar" style="width:9pt"></span>1,600</td><td>It said no. No file to write</td></tr>
+<tr><td>Slow complaints</td><td><span class="bar" style="width:31pt"></span>5,600</td><td>One table, one list, clear rules</td></tr>
+<tr><td>Long hospital stays</td><td><span class="bar" style="width:33pt"></span>5,900</td><td>One list, clear rules</td></tr>
+<tr><td>Falls at night</td><td><span class="bar" style="width:43pt"></span>7,700</td><td>It added a second list, of falls with nobody named</td></tr>
+<tr><td>Enquiries</td><td><span class="bar" style="width:44pt"></span>7,900</td><td>A simple report, but one of three needed a second go</td></tr>
+<tr><td>Two falls within a week</td><td><span class="bar" style="width:61pt"></span>11,000</td><td>Right first time, but each fall is compared with the others, so its cases are long</td></tr>
+<tr><td>Nights lived in</td><td><span class="bar" style="width:73pt"></span>13,100</td><td>A short report, written twice every time</td></tr>
+<tr><td>Late first review</td><td><span class="bar" style="width:88pt"></span>15,900</td><td>Many rules, and two of three written twice</td></tr>
+<tr><td>No recent note</td><td><span class="bar" style="width:91pt"></span>16,300</td><td>Written twice every time</td></tr></table>
+<p class="small">First round of three tries each. We did not record the cost of each request, only the total, so this is a guide. It leaves out the AI's thinking, which is paid for too.</p>
+<h3>What that tells you</h3>
+<ul><li><b>A second go is what costs most,</b> because the whole file is written again. The three longest are all ones that were written twice.</li>
+<li><b>The made-up cases are the longest part of nearly every file. Do not save there.</b> They are how you know it is right.</li>
+<li><b>One question for each report.</b> Extra lists you did not ask for make it longer to write and to check. If you do not need one, say so.</li>
+<li><b>The real cost is people's time.</b> At 12 cents, an unclear request that wastes an hour of the manager's checking is far dearer than ten clear ones.</li></ul>
+<p>Prices change, and differ from one AI to another. If you use a monthly subscription, you may not pay for each request.</p>
+</section>
+
+<section><h2>Before you say yes: a checklist</h2>
+<div class="box"><h3 style="margin-top:0">Whoever asked for the report</h3><ul style="list-style:'☐  '"><li>“Meaning” says what I meant, and nothing in it surprised me</li><li>Every limit has a made-up case just inside and just outside</li><li>Every person in the cases is made up</li><li>I did not paste anything from the record into the AI</li></ul>
+<h3>The person responsible for IT: is it safe to run?</h3><ul style="list-style:'☐  '"><li>It reads only the tables it needs</li><li>The cases show what should <b>not</b> count, too</li><li>If it changes an older report, I have looked at the two side by side</li></ul>
+<h3>The registered manager: are the figures right?</h3><ul style="list-style:'☐  '"><li>I counted some of it by hand from the record, and wrote down what I counted</li><li>I looked for someone who should be on the list and is not</li><li>I would be happy to explain this number to an inspector</li></ul></div>
+<p>These have to be three different people. Every later change needs both approvals again. Anyone who can approve may also say no, and one “no” is enough.</p>
+<h3>What the test shows, and what it does not</h3>
+<table><tr><th style="width:50%">It shows</th><th>It does not show</th></tr>
+<tr><td>Eight clear requests, three times each: all 24 gave the right figures, 15 at the first go and 9 at the second</td><td>How AI does with a busy manager's first words. Our requests were written with care</td></tr>
+<tr><td>Two impossible requests, three times each: refused all six times</td><td>That it will always say no when it should</td></tr>
+<tr><td>Figures checked against answers the AI never saw, in 15 made-up homes</td><td>How it does with a real home's record, with its gaps and odd entries</td></tr>
+<tr><td>One AI model, on one day</td><td>That another model, or a later one, does as well</td></tr></table>
+<p>The requests and the right answers were written with an AI assistant too, not by a care manager. <b>So trust the hand count more than this guide.</b></p>
+<p class="small">More detail: <code>docs/REPORTS.md</code>. The home that uses this software is responsible for using it safely: <code>docs/SAFETY.md</code>.</p>
+</section>
+</body></html>
