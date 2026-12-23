@@ -209,7 +209,7 @@ The idea: AI builds the report from made-up cases, and never reads the record. [
 | 8d.2 | Two approvals for every new report and every change, by people who did not write it | Done (23 December 2026) |
 | 8d.3 | Three reports taken through it in the three made-up homes | Done (23 December 2026) |
 | 8d.4 | The same reports over CSV files from another system, with no care record | Tried from the command line (23 December 2026) |
-| 8d.5 | A test of how often an AI assistant writes a correct report from the brief alone | Next. It costs a little money |
+| 8d.5 | A test of how often an AI assistant writes a correct report from the brief alone | Done (23 December 2026): 24 of 24 right, but only for clearly worded requests ([results](REPORTS.md#how-often-ai-gets-it-right)) |
 | 8d.6 | Reporting by itself, for a home that keeps its records elsewhere: sign-in, approvals, bringing files in | After a home has said it wants it |
 
 ## Phase 9: Ready for real residents

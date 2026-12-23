@@ -67,6 +67,26 @@ It is given a copy of the tables it names and nothing else, in a separate progra
 
 Only someone who may see all residents, and every kind of information the report reads, can open it. Head office cannot.
 
+## How often AI gets it right
+
+Tested on 23 December 2026 with Claude Opus 5.6. It got the brief and a manager's request, and nothing about any resident. Its figures were then compared with answers it never saw, over the three made-up homes and twelve more.
+
+| | Result |
+| --- | --- |
+| Eight reports, each asked for three times | 24 of 24 gave the right figures: 15 at the first go, 9 at the second |
+| Two that cannot be made from these tables, three times each | 6 of 6: it said so, and made nothing up |
+| A wrong report that Paul took | None |
+| Cost | About 12 cents (US) for each request |
+
+The nine second goes were about the form of the file, not the figures: the brief had left out two rules. It now has them, and the four requests that had tripped were asked once more and came out right first time.
+
+**This does not show that AI gets every report right.**
+
+- The requests were worded with care, and settled every doubtful case: "the 28th day still counts". Most managers will not ask like that. **A vague request can give a neat report about the wrong thing,** and the second approval is there for that.
+- It was a small test, on one model, with made-up homes. The requests and the answers were written by the same AI assistant that wrote this software, not by a care manager.
+
+`npm run -s ai-test-reports` says what it would do. It costs money, and needs a key and a spending limit.
+
 ## Three to start with
 
 In [`reports/`](../reports), written with an AI assistant from made-up cases:

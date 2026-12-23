@@ -19,6 +19,7 @@
     "group": "node tools/start.mjs --group",
     "sample": "node tools/sample-home/make.mjs",
     "pictures": "node --no-warnings tools/screenshots.mjs --save",
-    "ai-test": "node --no-warnings tools/ai-test/run.mjs"
+    "ai-test": "node --no-warnings tools/ai-test/run.mjs",
+    "ai-test-reports": "node --no-warnings tools/ai-test/reports.mjs"
   }
 }
