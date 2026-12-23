@@ -110,6 +110,7 @@ const count = (sql) => one(sql).n;
 const summary = {
   residents: count("SELECT count(*) n FROM residents WHERE status IN ('resident', 'in_hospital')"), notes: count("SELECT count(*) n FROM care_entries WHERE kind = 'daily_note'"),
   plans: count('SELECT count(*) n FROM v_care_plan_current'), plan_versions: count('SELECT count(*) n FROM care_plan_versions'), assessments: count('SELECT count(*) n FROM assessments'), checks: count('SELECT count(*) n FROM checks'),
+  incidents: count('SELECT count(*) n FROM incidents'),
   open_deadlines: count("SELECT count(*) n FROM obligations WHERE status = 'open'"), open_tasks: count('SELECT count(*) n FROM tasks WHERE done_at IS NULL'), admissions: count("SELECT count(*) n FROM work_items WHERE pipeline = 'admissions'"),
   accounts: count('SELECT count(*) n FROM users'), audit_rows: chain.rows, audit_head: chain.head,
 };

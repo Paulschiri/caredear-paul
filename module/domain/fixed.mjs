@@ -3,6 +3,7 @@
 // (docs/CARE-DESIGN.md, "Fixed reports"). Each returns facts and tables, which the page and the CSV both use.
 
 import { DAY, iso } from './base.mjs';
+import { INCIDENT_REPORTS, incidentReports } from './fixed-incidents.mjs';
 
 const LIVING = "('resident', 'in_hospital')";
 const daysBetween = (a, z) => Math.round((Date.parse(z) - Date.parse(a)) / DAY); // two calendar dates
@@ -14,9 +15,10 @@ export const FIXED = {
   care: { title: 'Care plans and reviews', about: 'Late reviews, missing first plans, drafts, allergies, resuscitation, consent and authority.', see: ['care', 'consents'], often: 'Every week' },
   moves: { title: 'Deaths and moves', about: 'Who came, who left, who died, and who was in hospital.', see: ['care', 'consents', 'admissions'], often: 'Every month', period: true },
   beds: { title: 'Beds for the monthly national return', about: 'Beds, occupied and empty, with no names, for Capacity Tracker.', see: ['residents', 'admissions'], often: '8th to 14th of each month' },
+  ...INCIDENT_REPORTS,
 };
 
-export function fixed(b) {
+export function fixed(b, whole) {
   const { one, all, clock, NotFound, Refused, dateOf, localDate, localTime, care } = b;
   const may = (user, key) => Object.hasOwn(FIXED, key) && user.allClients && FIXED[key].see.every((k) => user.maySee(k));
   const fixedReports = (user) => Object.entries(FIXED).filter(([k]) => may(user, k)).map(([key, r]) => ({ key, ...r }));
@@ -32,29 +34,33 @@ export function fixed(b) {
   // ---------- DoLS ----------
   const RENEW = 42; // the same days as the reminder in the care pack
   function dols(today) {
-    const people = living(); const checks = all(`SELECT k.* FROM checks k WHERE k.kind IN ('dols', 'dols_application') AND NOT EXISTS (SELECT 1 FROM checks c WHERE c.corrects = k.id) ORDER BY k.done_at DESC, k.id DESC`);
-    const groups = { out: [], soon: [], asked: [], ok: [] }; let none = 0;
+    const people = living(); const checks = all(`SELECT k.* FROM checks k WHERE k.kind IN ('dols', 'dols_application', 'dols_refused') AND NOT EXISTS (SELECT 1 FROM checks c WHERE c.corrects = k.id) ORDER BY k.done_at DESC, k.id DESC`);
+    const groups = { out: [], soon: [], asked: [], ok: [], refused: [] }; let none = 0;
     for (const r of people) {
       const mine = checks.filter((k) => k.client_id === r.client_id);
-      const got = mine.find((k) => k.kind === 'dols'); const ask = mine.find((k) => k.kind === 'dols_application' && (!got || k.done_at > got.done_at));
-      if (!got && !ask) { none++; continue; }
+      const got = mine.find((k) => k.kind === 'dols'); const no = mine.find((k) => k.kind === 'dols_refused'); const answered = [got, no].filter(Boolean).map((k) => k.done_at).sort().at(-1);
+      const ask = mine.find((k) => k.kind === 'dols_application' && (!answered || k.done_at > answered)); const cqc = (k) => { const n = whole.notices('dols', k.id).find((x) => x.body === 'cqc'); return !n ? (k.done_at < (b.homeUnit()?.created_at ?? '') ? 'before this record' : 'not decided') : n.decision === 'told' ? `told ${sayDay(dayOf(n.told_at))}` : 'not needed'; };
+      if (!got && !no && !ask) { none++; continue; }
+      // Refused last, with nothing asked for since and no earlier authorisation still running.
+      if (no && !ask && (!got || (no.done_at > got.done_at && !(got.expires_at && dayOf(got.expires_at) >= today)))) { groups.refused.push(row(r, dayOf(no.done_at), cqc(no))); continue; }
       if (!got) { groups.asked.push(row(r, dayOf(ask.done_at), daysBetween(dayOf(ask.done_at), today))); continue; }
       const ends = dayOf(got.expires_at); const left = ends ? daysBetween(today, ends) : null;
-      const line = row(r, dayOf(got.done_at), ends ?? 'not recorded', left ?? '', ask ? dayOf(ask.done_at) : 'no');
+      const line = row(r, dayOf(got.done_at), ends ?? 'not recorded', left ?? '', ask ? dayOf(ask.done_at) : 'no', cqc(got));
       (left == null || left < 0 ? groups.out : left <= RENEW ? groups.soon : groups.ok).push(line);
     }
     for (const k of ['out', 'soon', 'ok']) groups[k].sort((a, z) => (a.cells[5] === '' ? -9999 : a.cells[5]) - (z.cells[5] === '' ? -9999 : z.cells[5]));
     groups.asked.sort((a, z) => z.cells[4] - a.cells[4]);
-    const cols = [...WHO, 'Authorised on', 'Runs out on', 'Days left', 'Renewal applied for'];
+    const cols = [...WHO, 'Authorised on', 'Runs out on', 'Days left', 'Renewal applied for', 'CQC told'];
     return {
-      facts: [['People living here', people.length], ['Authorisation in force', groups.soon.length + groups.ok.length], ['Run out, or no end date', groups.out.length], [`Runs out within ${RENEW} days`, groups.soon.length], ['Applied for, no authorisation recorded', groups.asked.length], ['Nothing recorded about DoLS', none]],
+      facts: [['People living here', people.length], ['Authorisation in force', groups.soon.length + groups.ok.length], ['Run out, or no end date', groups.out.length], [`Runs out within ${RENEW} days`, groups.soon.length], ['Applied for, no answer recorded', groups.asked.length], ['Not authorised', groups.refused.length], ['Nothing recorded about DoLS', none]],
       tables: [
         { key: 'run-out', title: 'Run out, or no end date', cols, rows: groups.out },
         { key: 'soon', title: `Runs out within ${RENEW} days`, cols, rows: groups.soon },
-        { key: 'applied', title: 'Applied for, no authorisation recorded', cols: [...WHO, 'Applied on', 'Days waiting'], rows: groups.asked },
+        { key: 'applied', title: 'Applied for, no answer recorded', cols: [...WHO, 'Applied on', 'Days waiting'], rows: groups.asked },
+        { key: 'refused', title: 'Not authorised', cols: [...WHO, 'Decided on', 'CQC told'], rows: groups.refused },
         { key: 'in-force', title: 'In force for longer', cols, rows: groups.ok },
       ],
-      notes: ['Nothing recorded may be right: this report cannot say who should have an authorisation.', 'Paul has no place yet for conditions, a refusal, or whether the CQC was told the outcome. A refusal still shows as applied for. Keep those in your own log.'],
+      notes: ['Nothing recorded may be right: this report cannot say who should have an authorisation.', 'Conditions are kept only as a note on the consents page.'],
     };
   }
 
@@ -100,8 +106,10 @@ export function fixed(b) {
     if (to > today) throw new Refused('The last day cannot be in the future.');
     return { from, to };
   }
+  // From the first moment of the first day to the end of the last, or now if that is sooner. The home's own clock.
+  const span = ({ from, to }) => ({ a: iso(localTime(from, '00:00')), z: iso(Math.min(localTime(iso(Date.parse(to) + DAY).slice(0, 10), '00:00'), clock() + 1)) });
   function moves(today, { from, to }) {
-    const a = iso(localTime(from, '00:00')); const end = localTime(iso(Date.parse(to) + DAY).slice(0, 10), '00:00'); const z = iso(Math.min(end, clock() + 1));
+    const { a, z } = span({ from, to });
     const inIt = (t) => t && t >= a && t < z;
     // A room move ends one stay and starts the next at the same moment, so it is neither coming nor going.
     const stays = all(`SELECT s.*, r.client_id, r.date_of_birth, p.full_name, x.label room, t.name unit,
@@ -115,6 +123,7 @@ export function fixed(b) {
     const events = all(`SELECT resident_id, occurred_at, data_json ->> 'event' event, data_json ->> 'hospital' hospital FROM v_care_entries WHERE kind = 'movement' AND corrected_by IS NULL AND redacted_at IS NULL AND data_json ->> 'event' IN ('to_hospital', 'back_from_hospital') ORDER BY occurred_at, entry_id`);
     const awayAt = (id, t) => events.filter((e) => e.resident_id === id && e.occurred_at < t).at(-1)?.event === 'to_hospital';
     const liberty = (s) => !!one("SELECT 1 FROM checks k WHERE k.client_id = ? AND k.kind = 'dols' AND k.done_at <= ? AND k.expires_at >= ? AND NOT EXISTS (SELECT 1 FROM checks c WHERE c.corrects = k.id)", s.client_id, s.to_at, s.to_at);
+    const told = (s) => { const n = whole.notices('death', s.id).find((x) => x.body === 'cqc'); return !n ? (s.to_at < (b.homeUnit()?.created_at ?? '') ? 'before this record' : 'not decided') : n.decision === 'told' ? `told ${sayDay(dayOf(n.told_at))}` : 'not needed'; };
     const trips = events.flatMap((e, i) => {
       if (e.event !== 'to_hospital') return [];
       const back = events.slice(i + 1).find((x) => x.resident_id === e.resident_id && x.event === 'back_from_hospital'); const stay = stays.find((s) => s.resident_id === e.resident_id && s.from_at <= e.occurred_at && (!s.to_at || s.to_at > e.occurred_at));
@@ -130,13 +139,13 @@ export function fixed(b) {
       facts: [['Living here at the start', start], ['Moved in', came.length], ['Left', left.length], ['Died', died.length], ['Living here at the end', finish], ['Room moves', rooms.length], ['Times in hospital', trips.length]],
       problem: start + came.length - gone.length === finish ? null : 'These figures do not add up. Do not use them: ask whoever looks after Paul to check the record.',
       tables: [
-        { key: 'deaths', title: 'Deaths', cols: [...WHO, 'Died on', 'Age', 'Moved in on', 'In hospital at the time', 'DoLS in force'], rows: died.map((s) => row(s, dayOf(s.to_at), ageOn(s.date_of_birth, dayOf(s.to_at)) ?? '', began(s), awayAt(s.resident_id, s.to_at) ? 'yes' : 'no', liberty(s) ? 'yes' : 'no')) },
+        { key: 'deaths', title: 'Deaths', cols: [...WHO, 'Died on', 'Age', 'Moved in on', 'In hospital at the time', 'DoLS in force', 'CQC'], rows: died.map((s) => row(s, dayOf(s.to_at), ageOn(s.date_of_birth, dayOf(s.to_at)) ?? '', began(s), awayAt(s.resident_id, s.to_at) ? 'yes' : 'no', liberty(s) ? 'yes' : 'no', told(s))) },
         { key: 'moved-in', title: 'Moved in', cols: [...WHO, 'On', 'Kind of stay'], rows: came.map((s) => row(s, dayOf(s.from_at), kinds[s.stay_kind])) },
         { key: 'left', title: 'Left', cols: [...WHO, 'On', 'Why', 'Moved in on'], rows: left.map((s) => row(s, dayOf(s.to_at), why[s.end_reason] ?? s.end_reason, began(s))) },
         { key: 'room-moves', title: 'Room moves', cols: ['Resident', 'To room', 'Unit', 'On'], rows: rooms.map((s) => row(s, dayOf(s.from_at))) },
         { key: 'hospital', title: 'In hospital during this time', cols: [...WHO, 'Went on', 'Hospital', 'Back on'], rows: trips },
       ],
-      notes: ['Paul does not record whether the CQC was told of a death. Check your own log for each one.', ...(start_of_record && from < start_of_record ? [`Paul's record of this home began on ${sayDay(start_of_record)}. Before that it knows only the people who were brought into it, so earlier moves and deaths may be missing.`] : [])],
+      notes: ['Write down what the CQC was told of each death on the Incidents page.', ...(start_of_record && from < start_of_record ? [`Paul's record of this home began on ${sayDay(start_of_record)}. Before that it knows only the people who were brought into it, so earlier moves and deaths may be missing.`] : [])],
     };
   }
 
@@ -153,10 +162,11 @@ export function fixed(b) {
     };
   }
 
+  const more = incidentReports(b, whole, { dayOf, daysBetween, sayDay, span });
   function fixedReport(user, key, q = {}) {
     if (!may(user, key)) throw new NotFound();
     const today = localDate(clock()); const p = FIXED[key].period ? period(q, today) : null;
-    const made = { dols: () => dols(today), care: () => careReport(today), moves: () => moves(today, p), beds }[key]();
+    const made = { dols: () => dols(today), care: () => careReport(today), moves: () => moves(today, p), beds, ...Object.fromEntries(Object.keys(INCIDENT_REPORTS).map((k) => [k, () => more[k](today, p, user)])) }[key]();
     // The number of the last change in the record. The same number and dates give the same report.
     return { key, ...FIXED[key], period: p, today, made_at: iso(clock()), entry: one('SELECT max(seq) n FROM audit_log').n ?? 0, problem: null, ...made };
   }

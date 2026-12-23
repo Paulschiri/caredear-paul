@@ -19,7 +19,7 @@ const EVERY = () => {
   const r = (n) => h.resident(n).resident_id; const ids = { oak: r('Kenneth Ashworth'), willow: r('Harold Bainbridge'), new: r('Hyacinth Campbell'), died: r('Edna Whitfield') };
   const residents = Object.values(ids).flatMap((id) => ['', '/notes', '/note', '/family', '/move', '/plan', '/assessments', '/review', '/consents'].map((x) => `/care/residents/${id}${x}`));
   const pick = (sql) => h.all(sql).map((x) => Object.values(x)[0]);
-  return ['/care', '/care/reviews', '/care/admissions', '/care/admissions/new', '/care/agreements', '/care/reports', ...['dols', 'care', 'moves', 'beds'].map((k) => `/care/reports/home/${k}`), '/care/safety', ...pick('SELECT id FROM report_requests').map((x) => `/care/reports/${x}`), ...residents, ...pick('SELECT id FROM teams').map((x) => `/care/units/${x}`), ...pick('SELECT admission_id FROM v_care_admissions').flatMap((x) => [`/care/admissions/${x}`, `/care/admissions/${x}/assess`, `/care/admissions/${x}/plans`]),
+  return ['/care', '/care/reviews', '/care/admissions', '/care/admissions/new', '/care/agreements', '/care/reports', ...['dols', 'care', 'moves', 'beds', 'notify', 'safeguarding', 'falls', 'complaints'].map((k) => `/care/reports/home/${k}`), '/care/safety', '/care/incidents', '/care/incidents/new', ...pick('SELECT id FROM incidents').flatMap((x) => [`/care/incidents/${x}`, `/care/incidents/${x}/timeline`]), ...pick("SELECT id FROM stays WHERE end_reason = 'deceased'").map((x) => `/care/incidents/tell/${x}`), ...pick('SELECT id FROM report_requests').map((x) => `/care/reports/${x}`), ...residents, ...pick('SELECT id FROM teams').map((x) => `/care/units/${x}`), ...pick('SELECT admission_id FROM v_care_admissions').flatMap((x) => [`/care/admissions/${x}`, `/care/admissions/${x}/assess`, `/care/admissions/${x}/plans`]),
     ...pick("SELECT id FROM work_items WHERE pipeline = 'agreements' ORDER BY created_at DESC LIMIT 6").map((x) => `/care/agreements/${x}`), ...pick('SELECT id FROM care_plan_versions ORDER BY id DESC LIMIT 4').map((x) => `/care/versions/${x}`), ...pick('SELECT id FROM care_plans ORDER BY id LIMIT 3').map((x) => `/care/plans/${x}`), ...pick("SELECT id FROM files WHERE source = 'server'").map((x) => `/care/documents/${x}`), ...pick("SELECT id FROM care_entries WHERE kind = 'daily_note' ORDER BY id DESC LIMIT 3").map((x) => `/care/entries/${x}/correct`)];
 };
 const reached = {};
@@ -41,6 +41,15 @@ test('what each role can open is what the design says', () => {
   assert.equal(s('admin', adm), 200); for (const p of [`${oak}/notes`, `${oak}/plan`, `${oak}/assessments`, '/care/reviews']) assert.equal(s('admin', p), 404, `admin ${p}`);
   assert.equal(s('finance', oak), 200); assert.equal(s('finance', '/care/agreements'), 200); for (const p of [`${oak}/notes`, `${oak}/plan`, `${oak}/family`, `${oak}/consents`, adm]) assert.equal(s('finance', p), 404, `finance ${p}`);
   assert.equal(s('manager', `${oak}/review`), 403); assert.equal(s('deputy', `${oak}/review`), 200);
+});
+test('incidents: staff see those of their own residents, and only managers and the owner open concerns and complaints', () => {
+  const s = (role, i, end = '') => reached[role].get(`/care/incidents/${i.id}${end}`).status; const all = h.all('SELECT * FROM v_care_incidents');
+  const concern = all.find((i) => i.kind === 'safeguarding'); const complaints = all.filter((i) => i.kind === 'complaint'); const oak = all.find((i) => i.kind === 'fall' && i.unit === 'Oak'); const rowan = all.find((i) => i.kind === 'fall' && i.unit === 'Rowan');
+  for (const role of ['nurse', 'senior', 'carer', 'admin', 'finance', 'head_office']) { for (const i of [concern, ...complaints]) assert.equal(s(role, i), 404, role); for (const i of all) assert.ok([403, 404].includes(s(role, i, '/timeline')), role); assert.doesNotMatch([...reached[role].values()].filter((p) => p.status === 200).map((p) => p.words).join(' '), /MADE-UP-023|cardigan|council asked us to wait/, role); }
+  for (const role of ['owner', 'manager', 'deputy']) for (const i of all) { assert.equal(s(role, i), 200); assert.equal(s(role, i, '/timeline'), 200); }
+  for (const role of ['carer', 'senior']) assert.deepEqual([s(role, oak), s(role, rowan)], [200, 404], role); assert.equal(s('nurse', rowan), 200);
+  for (const role of ['admin', 'finance']) assert.deepEqual([s(role, oak), reached[role].get('/care/incidents').status, reached[role].get('/care/incidents/new').status], [404, 404, 200], role);
+  assert.equal(reached.head_office.get('/care/incidents/new').status, 404);
 });
 test('head office reaches the reports and nothing about a resident', () => {
   const open = [...reached.head_office.entries()].filter(([, p]) => p.status === 200).map(([p]) => p);

@@ -4,22 +4,23 @@ import { residentScreens } from './residents.mjs';
 import { planScreens } from './plans.mjs';
 import { admissionScreens } from './admissions.mjs';
 import { reportScreens } from './reports.mjs';
+import { incidentScreens } from './incidents.mjs';
 import { safetyScreens } from './safety.mjs';
 
 export function screens(kit) {
   const ui = createUi({ ...kit, needSee: kit.domain.needSee });
-  const people = residentScreens(ui); const plans = planScreens(ui, people); const moves = admissionScreens(ui, people); const safety = safetyScreens(ui); const reports = reportScreens(ui);
+  const people = residentScreens(ui); const plans = planScreens(ui, people); const moves = admissionScreens(ui, people); const safety = safetyScreens(ui); const reports = reportScreens(ui); const incidents = incidentScreens(ui);
   // Head office has no residents to show, so its first page is the reports.
   const first = (fn) => (ctx) => (!ctx.user.maySee('residents') && ctx.user.maySee('reports') ? reports.list(ctx) : fn(ctx));
   const { html, link, one } = ui;
   const residentOf = (clientId) => one('SELECT id FROM residents WHERE client_id = ?', clientId)?.id;
   return {
     home: '/care',
-    nav: [{ href: '/care', label: 'Residents', info: 'residents' }, { href: '/care/reviews', label: 'Reviews', info: 'care' }, { href: '/care/admissions', label: 'Admissions', info: 'admissions' }, { href: '/care/agreements', label: 'Agreements', info: 'agreements' }, { href: '/care/reports', label: 'Reports', info: 'reports' }],
+    nav: [{ href: '/care', label: 'Residents', info: 'residents' }, { href: '/care/reviews', label: 'Reviews', info: 'care' }, { href: '/care/incidents', label: 'Incidents', info: 'incidents' }, { href: '/care/admissions', label: 'Admissions', info: 'admissions' }, { href: '/care/agreements', label: 'Agreements', info: 'agreements' }, { href: '/care/reports', label: 'Reports', info: 'reports' }],
     clientPage: (user, clientId) => { const id = residentOf(clientId); return id ? `/care/residents/${id}` : null; },
     clientSection: (ctx, c) => { const id = ctx.user.maySee('residents') && residentOf(c.id); return id ? html`<section><h2>Care</h2><p>${link(`/care/residents/${id}`, 'Open the care record')}</p></section>` : ''; },
     workSection: (ctx, w) => (['admissions', 'agreements'].includes(w.pipeline) && ctx.user.maySee(w.pipeline) ? html`<section><h2>Care</h2><p>${link(`/care/${w.pipeline}/${w.id}`, `Open it on the ${w.pipeline} page`)}, where each step is taken.</p></section>` : ''),
-    get: [...people.get.map(([p, fn]) => [p, p === '/care' ? first(fn) : fn]), ...plans.get, ...moves.get, ...reports.get, ...safety.get],
-    post: [...people.post, ...plans.post, ...moves.post, ...reports.post, ...safety.post],
+    get: [...people.get.map(([p, fn]) => [p, p === '/care' ? first(fn) : fn]), ...plans.get, ...moves.get, ...reports.get, ...incidents.get, ...safety.get],
+    post: [...people.post, ...plans.post, ...moves.post, ...reports.post, ...incidents.post, ...safety.post],
   };
 }

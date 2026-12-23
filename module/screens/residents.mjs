@@ -7,7 +7,8 @@ export function residentScreens(ui) {
   const note = (u, e, canCorrect) => html`<div class="entry" id="${e.entry_id}"><span class="muted">${f.when(e.occurred_at)} · ${e.recorded_by_name}${e.recorded_by_role ? `, ${e.recorded_by_role}` : ''}${e.kind === 'movement' ? ' · move' : ''}${e.assisted_by ? ' · with AI help' : ''}</span>
 ${e.redacted_at ? html`<p class="muted">Removed under the retention rules.</p>` : e.corrected_by ? html`<p class="was"><s>${e.note_text}</s></p><p class="muted">Put right by ${link(`#${e.corrected_by}`, 'a later entry')}.</p>` : html`<p>${e.note_text}</p>`}
 ${e.corrects ? html`<p class="muted">Corrects ${link(`#${e.corrects}`, 'an earlier entry')}: ${e.correction_reason}</p>` : ''}
-${canCorrect && e.kind === 'daily_note' && !e.corrected_by && !e.redacted_at && (e.recorded_by === u.id || C.maySignOff(u) || u.seesEveryone) ? html`<p>${link(`/care/entries/${e.entry_id}/correct`, 'Correct this')}</p>` : ''}</div>`;
+${e.kind === 'incident' ? incidentLink(u, e) : ''}${canCorrect && e.kind === 'daily_note' && !e.corrected_by && !e.redacted_at && (e.recorded_by === u.id || C.maySignOff(u) || u.seesEveryone) ? html`<p>${link(`/care/entries/${e.entry_id}/correct`, 'Correct this')}</p>` : ''}</div>`;
+  const incidentLink = (u, e) => { const id = JSON.parse(e.data_json).incident_id; return C.incidents(u, 'id = ?', id).length ? html`<p>${link(`/care/incidents/${id}`, 'Open the incident')}</p>` : ''; };
   const canWrite = (u, r, info) => u.mayChange(info) && editable(u, r.client_id);
   // Finance sees who lives here and in which room, and nothing more about them.
   const personal = (u) => ['notes', 'care', 'admissions', 'consents'].some((k) => u.maySee(k));
@@ -27,7 +28,7 @@ ${u.seesEveryone && notNamed().length ? html`<p class="problem">The home has not
 ${living.length ? '' : html`<p class="empty">Nobody here that you may see. Your manager gives access by unit.</p>`}
 ${units.map(([id, name]) => { const here = living.filter((r) => r.unit_team_id === id); return html`<h2>${name} · ${here.length}</h2>${u.maySee('notes') ? html`<p>${link(`/care/units/${id}`, 'What was written today')}</p>` : ''}<div class="tiles">${here.map((r) => html`<a class="tile" href="/care/residents/${r.resident_id}"><b>${r.room?.replace('Room ', '')}. ${r.full_name}</b><br>${r.status === 'in_hospital' ? badge('in hospital', 'late') : ''} ${late.has(r.resident_id) ? badge('review late', 'late') : ''} <span class="muted">${last ? (last.get(r.resident_id) ? `Last note ${f.when(last.get(r.resident_id))}` : 'No note this week') : ''}</span></a>`)}</div>`; })}
 ${before.length ? fold(`People who have left or died (${before.length})`, html`<ul>${before.map((r) => html`<li>${link(`/care/residents/${r.resident_id}`, r.full_name)} ${badge(r.status === 'deceased' ? 'died' : 'left', 'closed')}</li>`)}</ul>`) : ''}
-<p class="muted">${link('/care/safety', 'Who is responsible for safe use')}</p>` });
+<p>${link('/care/incidents/new', 'Report an incident, a worry or a complaint')}</p><p class="muted">${link('/care/safety', 'Who is responsible for safe use')}</p>` });
   }
 
   // Everything written about one unit in the last day, for the change of shift.
@@ -51,15 +52,18 @@ ${mine.sort(roomOrder).map((r) => { const rows = entries(r.resident_id, daysAgo(
     const drafts = u.maySee('care') ? all("SELECT v.id, p.area FROM care_plan_versions v JOIN care_plans p ON p.id = v.care_plan_id WHERE p.resident_id = ? AND v.status = 'draft'", id) : [];
     const people = personal(u) ? family(r) : [];
     const agreements = u.maySee('agreements') ? all("SELECT id, stage, value_minor FROM work_items WHERE client_id = ? AND pipeline = 'agreements' ORDER BY closed_at IS NOT NULL, created_at DESC", r.client_id) : [];
+    const incidents = u.maySee('incidents') ? C.incidents(u, 'resident_id = ?', id) : [];
     const consents = u.maySee('consents') ? all('SELECT subject, decision FROM v_care_consent_current WHERE resident_id = ?', id) : [];
     return render(ctx, { title: r.full_name, nav: '/care', body: html`${who(ctx, r)}
 ${admission ? html`<p class="flash">${link(`/care/admissions/${admission.admission_id}`, 'Open the admission')}, now at ${admission.stage.replace(/_/g, ' ')}.</p>` : ''}
 <p class="row big no-print">${living && canWrite(u, r, 'notes') ? html`<a class="button" href="${here}/note">Write a note</a>` : ''}${u.maySee('care') ? html`<a class="button" href="${here}/plan">Care plan</a>` : ''}</p>
+<p class="no-print">${link(`/care/incidents/new?resident=${id}`, 'Report an incident or a worry')}</p>
 ${drafts.length ? html`<p class="problem">${drafts.length === 1 ? 'A plan draft is' : `${drafts.length} plan drafts are`} waiting to be approved: ${drafts.map((d, i) => html`${i ? ', ' : ''}${link(`/care/versions/${d.id}`, C.care.areas[d.area])}`)}.</p>` : ''}
 <div class="grid">
 ${u.maySee('notes') ? html`<section><h2>Notes</h2>${notes.length ? notes.map((e) => note(u, e, canWrite(u, r, 'notes'))) : html`<p class="empty">Nothing in the last four days.</p>`}<p>${link(`${here}/notes`, 'All notes')}</p></section>` : ''}
 <div>
 ${u.maySee('care') ? html`<section><h2>Care</h2><p>${areas.length} areas in the plan. ${link(`${here}/plan`, 'Read the plan')} · ${link(`${here}/assessments`, 'Assessments')}${living && C.maySignOff(u) ? html` · ${link(`${here}/review`, 'Do the review')}` : ''}</p>${dues.length ? table(['Due', 'What'], dues.map((d) => [due(d.due_on), d.title]), '', { keep: true }) : ''}</section>` : ''}
+${incidents.length ? html`<section><h2>Incidents</h2>${table(['What', 'When'], incidents.slice(0, 6).map((i) => [link(`/care/incidents/${i.id}`, `${i.number}: ${C.care.incidents.kinds[i.kind]}`), f.date(i.occurred_at)]), '', { keep: true })}</section>` : ''}
 ${u.maySee('consents') ? html`<section><h2>Consents</h2>${consents.filter((c) => c.decision !== 'given').map((c) => html`<p class="problem">${C.care.consents[c.subject]}: ${c.decision}</p>`)}<p>${consents.length} recorded. ${link(`${here}/consents`, 'Consents and who may decide')}</p></section>` : ''}
 ${personal(u) ? html`<section><h2>Family and professionals</h2>${table(['Name', 'Who', 'Phone'], people.map((k) => [html`${k.full_name}${k.next_of_kin ? html` ${badge('next of kin')}` : ''}`, k.role_title, k.phone ? html`<a href="tel:${k.phone.replace(/\s/g, '')}">${k.phone}</a>` : '']), 'Nobody listed.', { keep: true })}<p>${link(`${here}/family`, 'Calls, visits and changes')}</p></section>` : ''}
 ${agreements.length ? html`<section><h2>Agreement</h2>${agreements.map((a) => html`<p>${link(`/care/agreements/${a.id}`, `${f.money(a.value_minor)} a week`)} ${badge(a.stage.replace('_', ' '), a.stage === 'ended' ? 'closed' : '')}</p>`)}</section>` : ''}

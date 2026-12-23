@@ -42,6 +42,19 @@ These are guesses about how a home works. A manager or nurse should confirm them
 4. Leaving and dying count on the day in the record, not the day it was typed in. A late entry changes a report for an earlier month.
 5. "Consent to care not recorded as given" includes refused, withdrawn and nothing recorded.
 
+## Incidents
+
+**A registered manager must check points 1 and 2 before anyone relies on them.** The CQC's detailed wording could not be read for this.
+
+1. The kinds of incident, the levels of harm and the pressure ulcer categories in `care.json`.
+2. Who the manager is asked about: the family for every incident about a resident; the council, the CQC and the police for a concern; the council, the CQC and the HSE for serious harm; and a few more by kind. **These are prompts, not rules.** The manager can always add another, or say why not.
+3. Everyone may report except head office. Seniors and nurses may add to an ordinary incident and write down that the family or GP was told. Only managers and the owner decide the rest.
+4. Once someone says it may be a safeguarding concern, it stays one, and closing it says what was found.
+5. A manager can read a concern about themselves. The form tells staff to go to the council or the CQC instead. Paul has no secret route.
+6. Reports go by the day it happened, not the day it was typed in. What was entered by mistake is left out and counted.
+7. The rate of falls counts residents' falls against the days people lived in the home, with days in hospital included.
+8. Deaths and DoLS answers from before the home began with Paul are not put on the waiting list.
+
 ## Consent and signing
 
 1. An attorney or deputy can decide on care only if their health and welfare document has been seen. One for money can sign the agreement but not consent to care.

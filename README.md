@@ -19,7 +19,7 @@ cd caredear-paul
 npm start
 ```
 
-The first start builds **Paul's Home**, a made-up home with 47 residents and a month of notes. It takes about ten seconds. Then open <http://localhost:8090>, pick who to be, and follow the [ten-minute walk-through](docs/WALKTHROUGH.md).
+The first start builds **Paul's Home**, a made-up home with 47 residents and a month of notes. It takes about ten seconds. Then open <http://localhost:8090>, pick who to be, and follow the [fifteen-minute walk-through](docs/WALKTHROUGH.md).
 
 ## What it does
 
@@ -30,7 +30,8 @@ The first start builds **Paul's Home**, a made-up home with 47 residents and a m
 | **Care plans** | One for each area of care, with versions, sign-off and assessments |
 | **Monthly reviews** | The month's notes beside the plan, and a reminder when the next one is due |
 | **Consents** | Who may decide, and whether anyone has seen the document that says so |
-| **Fixed reports** | DoLS register, late reviews, deaths and moves, and beds for the monthly national return |
+| **Incidents** | Falls, injuries, pressure ulcers, complaints and safeguarding concerns, and who was told. AI never sees a concern or a complaint |
+| **Fixed reports** | DoLS register, late reviews, deaths and moves, beds for the monthly national return, and what was reported and to whom |
 | **Groups** | Head office asks a home's manager for a report, and gets monthly totals with no names |
 | **Copies** | CSV files for Excel, and a handover sheet for each unit to print |
 
@@ -38,7 +39,7 @@ The first start builds **Paul's Home**, a made-up home with 47 residents and a m
 
 ## What it does not do
 
-Medicines, food and drink charts, incident forms, alerts, staff rotas, billing, NHS connections, family access and working offline. It gives no clinical advice. It has not been checked in full against the NHS data standard ([what we know](docs/DATA-STANDARD.md)).
+Medicines, food and drink charts, alerts, staff rotas, billing, NHS connections, family access and working offline. It gives no clinical advice, sends nothing to the CQC or the council, and does not decide what must be reported to them. It has not been checked in full against the NHS data standard ([what we know](docs/DATA-STANDARD.md)).
 
 ## How it works
 

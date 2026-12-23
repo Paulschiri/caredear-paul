@@ -59,6 +59,7 @@ try {
     await shot('residents', 'other', '/care', 1200, 760); await shot('resident', 'other', `/care/residents/${harold.resident_id}`, 1200, 900);
     await shot('admissions', 'office', '/care/admissions', 1200, 620); await shot('admission', 'manager', `/care/admissions/${admission}`, 1200, 1000);
     await shot('reports', 'head', '/care/reports', 1200, 900); await shot('fixed-report', 'manager', '/care/reports/home/moves?from=2026-12-01&to=2026-12-12', 1200, 1000);
+    await shot('incident', 'manager', `/care/incidents/${h.one("SELECT id FROM incidents WHERE number = 2").id}`, 1200, 1500);
     await shot('phone', 'carer', `/care/residents/${h.one("SELECT id FROM residents WHERE id IN (SELECT resident_id FROM v_care_residents WHERE full_name = 'Walter Briggs')").id}`, 390, 800, true);
     console.log(`Pictures: ${out}`);
   }

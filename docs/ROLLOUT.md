@@ -71,7 +71,7 @@ npm run paul
 
 The last line says whether it is the Paul this version was tested with. If not, it prints the command that fetches the right one.
 
-4. See it working with the made-up home first: `npm start`, then the [ten-minute walk-through](WALKTHROUGH.md).
+4. See it working with the made-up home first: `npm start`, then the [fifteen-minute walk-through](WALKTHROUGH.md).
 5. Plan how tablets and phones will reach it. Paul itself listens on this computer only. **Others must reach it over HTTPS,** through a web server such as Caddy or IIS that holds the certificate. Do not open Paul's own port to the network.
 
 ## Step 4: Fill in the lists
@@ -148,6 +148,8 @@ Open <http://localhost:8091> on the same computer and pick who to be. There are 
 | Manager | Moves someone in, moves a room, answers a report request, prints the DoLS register |
 | Office | Records an enquiry, chases a missing paper, prepares an agreement |
 | Everyone | Reads a printed handover sheet and writes on paper, as if the system were down |
+
+Before anyone uses the incident form, the registered manager reads the kinds of incident and who Paul asks about (`incidents` in [care.json](../module/packs/care.json)), and compares them with the home's own procedure and the current CQC and council rules. Tell every member of staff what to do if their worry is about a manager.
 
 Keep a list of who has done it. Delete the practice folder when the training is over.
 
@@ -319,6 +321,7 @@ It stops if a home is there twice or belongs to another company. It says which h
 | **Changing a home's region on screen** | The record can hold it, with dates. Someone who maintains the code has to do it |
 | **Moving a resident between two homes** | Discharge in one, admit in the other |
 | **Sending the totals by itself** | A person sends the file |
+| **Incidents from before go-live** | Keep them in the old record. Finish open ones there |
 | **Falls, incidents and staffing in the totals** | Ask for a report |
 | **Sign-in with Microsoft 365** | Not tried. Test it before anything else |
 | **Bringing in old notes, plans and agreements** | Keep the old record readable |

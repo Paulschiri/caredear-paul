@@ -162,11 +162,11 @@ export function plans(b) {
     recordDols(user, id, f) {
       const r = change(user, id, 'consents');
       const at = when(f, { back: 400 });
-      const granted = f.step === 'authorised';
-      if (!granted && f.step !== 'applied') throw new Refused('Choose applied for or authorised.');
+      const granted = f.step === 'authorised'; const refused = f.step === 'refused';
+      if (!granted && !refused && f.step !== 'applied') throw new Refused('Choose applied for, authorised or not authorised.');
       const until = granted ? dateOf(need(f.expires_on, 'The date it ends'), 'The date it ends') : null;
       if (granted && until <= localDate(at)) throw new Refused('It must end after it was authorised.');
-      return inTx(user, (tx) => b.recordCheck(tx, user, { kind: granted ? 'dols' : 'dols_application', client_id: r.client_id, person_id: r.person_id, done_at: iso(at), done_by_other: granted ? 'Local authority' : null, expires_at: until ? iso(b.localTime(until, '23:59')) : null, details: opt(f.note) ? { note: opt(f.note) } : {} })).result;
+      return inTx(user, (tx) => b.recordCheck(tx, user, { kind: granted ? 'dols' : refused ? 'dols_refused' : 'dols_application', client_id: r.client_id, person_id: r.person_id, done_at: iso(at), done_by_other: granted || refused ? 'Local authority' : null, expires_at: until ? iso(b.localTime(until, '23:59')) : null, details: opt(f.note) ? { note: opt(f.note) } : {} })).result;
     },
     authority, plan, all,
   };

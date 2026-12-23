@@ -195,8 +195,8 @@ In the `paul` repo, except 0.1 and 0.7.
 | # | Work | Result |
 | --- | --- | --- |
 | 8c.1 | DoLS register, care plans and reviews, deaths and moves, and beds for the national return: fixed rules, no AI | Done (23 December 2026) |
-| 8c.2 | An incident record: falls, injuries, pressure ulcers, safeguarding concerns, complaints, and who was told | Next |
-| 8c.3 | Reports built on it: notifications log, safeguarding pack, falls and injuries, complaints | After 8c.2. AI stays out of safeguarding records unless the home decides otherwise |
+| 8c.2 | An incident record: falls, injuries, pressure ulcers, safeguarding concerns, complaints, and who was told | Done (23 December 2026). A registered manager still has to check the kinds and the prompts |
+| 8c.3 | Reports built on it: notifications log, safeguarding pack, falls and injuries, complaints | Done (23 December 2026). AI has no way to a concern, a complaint or a notice |
 | 8c.4 | Figures for the CQC's yearly return | After its questions have been read in full |
 
 ## Phase 9: Ready for real residents
@@ -220,7 +220,7 @@ One home, one unit first, beside the current system, which stays the official re
 
 ## After the pilot
 
-In likely order: incidents, fluid and food charts, alerts, medicines import, group view across homes (Paul's history store), offline recording, family access.
+In likely order: fluid and food charts, alerts, medicines import, group view across homes (Paul's history store), offline recording, family access.
 
 ## Main risks
 

@@ -53,6 +53,7 @@
     "consent_review": { "title": "Consents and authorities reviewed", "subject": "person" },
     "dols": { "title": "Deprivation of liberty authorised", "subject": "person", "evidence": "The authorisation" },
     "dols_application": { "title": "Deprivation of liberty applied for", "subject": "person", "evidence": "The application" },
+    "dols_refused": { "title": "Deprivation of liberty not authorised", "subject": "person", "evidence": "The decision" },
     "authority_document": { "title": "Authority document seen", "subject": "person", "evidence": "Copy of the document" },
     "needs_decision": { "title": "Can the home meet this person's needs?", "subject": "work_item" },
     "admission_document": { "title": "Admission document received", "subject": "work_item", "evidence": "The document" }
@@ -71,9 +72,20 @@
       "personal_care": "Personal care", "mental_capacity": "Mental capacity and decisions", "medication": "Help with medicines", "distress": "Distress and comfort", "diabetes": "Diabetes", "end_of_life": "End of life wishes"
     },
     "first_plans": ["about_me", "communication", "mobility", "falls", "skin", "nutrition", "continence", "personal_care", "mental_capacity"],
-    "note_types": { "daily_note": "Daily note", "movement": "Moves in and out" },
-    "later_note_types": { "fluid": "Drinks", "food": "Meals", "reposition": "Repositioning", "weight": "Weight", "incident": "Incident", "med_event": "Medicines", "task_done": "Care tasks" },
+    "note_types": { "daily_note": "Daily note", "movement": "Moves in and out", "incident": "Incident" },
+    "later_note_types": { "fluid": "Drinks", "food": "Meals", "reposition": "Repositioning", "weight": "Weight", "med_event": "Medicines", "task_done": "Care tasks" },
     "shifts": { "day": ["08:00", "20:00"], "night": ["20:00", "08:00"] },
+    "incidents": {
+      "kinds": { "fall": "Fall", "injury": "Injury", "pressure_ulcer": "Pressure ulcer or skin damage", "medicine": "Medicine error", "missing": "Someone missing", "service": "Something that stops the home running safely", "safeguarding": "Safeguarding concern", "complaint": "Complaint", "other": "Something else" },
+      "harm": { "none": "No harm seen", "minor": "Minor: first aid or a closer watch", "serious": "Serious: hospital, a break, or lasting harm", "death": "The person died", "unknown": "Not known yet" },
+      "bodies": { "family": "Family or representative", "gp": "GP, 111 or 999", "council": "Council safeguarding team", "cqc": "CQC", "police": "Police", "hse": "Health and Safety Executive", "other": "Someone else" },
+      "staff_may_tell": ["family", "gp"],
+      "decide": {
+        "resident": ["family"], "safeguarding": ["council", "cqc", "police"], "serious": ["council", "cqc", "hse"],
+        "kind": { "pressure_ulcer": ["council", "cqc"], "medicine": ["gp"], "missing": ["cqc", "police"], "service": ["cqc"] }
+      },
+      "ulcer_categories": { "1": "Category 1", "2": "Category 2", "3": "Category 3", "4": "Category 4", "unstageable": "Unstageable", "deep_tissue": "Deep tissue injury", "unknown": "Not graded yet" }
+    },
     "assessment_tools": { "pre_admission": "Assessment before moving in", "falls_risk": "Falls risk", "must": "Malnutrition risk", "waterlow": "Pressure ulcer risk", "capacity": "Capacity for a decision" },
     "scored_tools": ["falls_risk", "must", "waterlow"],
     "documents": {

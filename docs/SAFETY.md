@@ -44,3 +44,5 @@ Paul's Home and its safety officer, Helen Marsh, are made up. **Nobody qualified
 | H6 | The system is down on a shift | Handover sheets can be printed | Decide when to print them, and practise |
 | H7 | A copy of the file is read by someone who should not | Access by unit and role on screen | Folder permissions and disk encryption ([how](SETUP.md)) |
 | H8 | The record is lost | **Nothing yet.** Backups come in phase 9 | Do not use it for real |
+| H9 | Something is not reported to the CQC or the council in time | Asks the manager about each body, and lists what is undecided | Know the rules: **the list of who to ask about is not the law.** Tell them in the usual way. Paul sends nothing |
+| H10 | A safeguarding worry reaches the wrong person | Only managers and the owner can open it. The form says what to do if the worry is about a manager | Tell staff not to repeat it in the daily notes. Reading is not logged |

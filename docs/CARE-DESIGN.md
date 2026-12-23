@@ -129,6 +129,8 @@ Paul asks two questions: may this person see this resident, and may their role s
 | Care plans, assessments | Read | Write drafts | Write, approve | Read; approve if named | No | No |
 | Admissions | No | No | Assessment, decision | Write, move in | Write | No |
 | Consents, authorities | Read | Read | Write | Write | Write | No |
+| Incidents | Report, read | Add to | Add to | Decide, close | Report | Report |
+| Safeguarding concerns, complaints | Report only | Report only | Report only | Decide, close | Report only | Report only |
 | Agreements and fees | No | No | No | Write | Write | Write |
 
 A care plan is approved, and a review finished, only by someone with the `sign_off` right: a nurse, or a person named in `config.yaml`. Their name goes on it. Carers, seniors, nurses and finance reach only the care pages, not the general CRM.
@@ -137,21 +139,46 @@ A care plan is approved, and a review finished, only by someone with the `sign_o
 
 **Head office** is an eighth role. It sees no resident, no list of residents and no record: only the reports it asked for and the monthly totals. It can never be allowed to use AI.
 
+## Incidents
+
+Anyone who sees residents can report a fall, an injury, a pressure ulcer, a medicine error, a complaint, a worry about someone's safety or something else that went wrong ([picture](pictures/incident.png)).
+
+| Table | Holds |
+| --- | --- |
+| `incidents` | What was first reported, which never changes; whether it is a safeguarding concern; how it ended |
+| `incident_entries` | What was found or done later, in order. Append-only |
+| `care_notices` | Who outside the home was told, when and with what reference, or why they need not be. For incidents, deaths and DoLS answers. Append-only: the last decision counts |
+
+1. **The manager gets one task.** It names a number, not a person or a kind. It closes when everything is decided, and comes back if the matter gets worse.
+2. **Is it a safeguarding concern?** A manager answers this for every incident. A yes can never be taken back.
+3. **Who was told?** Paul asks about each body on a list in the care pack. It cannot be closed until each has an answer. **Paul does not decide, and sends nothing.**
+4. **Closing** asks what was found and what changes.
+
+**Safeguarding concerns and complaints are kept apart.** Only managers and the owner can open them. The person who reported one loses sight of it. They are not in the daily record, the copies in the shared folder, head office's totals or anything AI can read. For other incidents, the daily record says only "Fall. No harm seen. See incident 12."
+
+**AI** can read an ordinary incident about a resident once a manager has said it is not a safeguarding concern, and only for people the registered manager allowed. It cannot write or draft one. **What staff write in a daily note is still a daily note:** if they repeat a worry there, everyone who reads the notes can see it, AI included. The form asks them not to.
+
+**Full timeline** puts one incident in order, word for word: the report, what came later, who was told, and the resident's daily notes for the days chosen. It is there to help a manager write their own account for the council.
+
 ## Fixed reports
 
-Four reports for the home itself, under **Reports** ([picture](pictures/fixed-report.png)). Each is worked out by plain queries from the record, so the same record always gives the same figures. **No AI is used**, and the AI tools cannot open them.
+Eight reports for the home itself, under **Reports** ([picture](pictures/fixed-report.png)). Each is worked out by plain queries from the record, so the same record always gives the same figures. **No AI is used**, and the AI tools cannot open them.
 
 | Report | Shows | Who may open it |
 | --- | --- | --- |
-| DoLS register | Run out, running out within 42 days, applied for, in force | Owner, manager |
+| DoLS register | Run out, running out within 42 days, applied for, not authorised, in force, and whether the CQC was told | Owner, manager |
 | Care plans and reviews | Late, due soon, first plans missing, drafts, allergies, resuscitation, consent, authority documents | Owner, manager |
+| Notifications log | What the CQC and others were told, what need not be told and why, and what waits for a decision | Owner, manager |
+| Safeguarding concerns | Each concern, who was told, how it ended | Owner, manager |
+| Falls, injuries and pressure ulcers | By unit and time of day, people who fell more than once, serious harm, and falls for every 1,000 days lived here | Owner, manager |
+| Complaints | How each ended, how long it took, what changed | Owner, manager |
 | Deaths and moves | Who came, left, died or was in hospital, for any dates. The start and the end must add up, or the page says so | Owner, manager |
 | Beds for the monthly national return | Beds, occupied, kept, free and out of use, with no names | Owner, manager, office |
 
 - **All or nothing.** Someone who may not see every resident, or every kind of information in a report, does not get it: half a report would look like a whole one. Head office gets none of them.
 - Each says when it was made, by whom, and the number of the last change in the record. Each table can be downloaded for Excel.
 - Dates follow the home's own clock. Head office's monthly totals follow universal time, so the two can differ for a move within an hour of midnight at a month's end in summer.
-- **Not recorded yet,** and said on the pages: whether the CQC was told, DoLS refusals and conditions, visiting, staff absence and flu vaccination.
+- **Not recorded yet:** DoLS conditions except as a note, visiting, staff absence, flu vaccination, and CQC notifications that are not about an incident, a death or DoLS, such as a change of manager.
 
 ## A home and its group
 
@@ -221,11 +248,12 @@ The care repo pins an exact Paul in `paul.json`. A care home then gets a care-fo
 | CP8 | Paper signing always works; services are plugins | — |
 | CP9 | Two repos, with Paul pinned to a release | Changes always land in both together |
 | CP11 | Head office gets totals and answers, never residents' records or AI | The company needs a named route for safeguarding |
+| CP12 | Safeguarding concerns and complaints are for managers and the owner only, and never for AI | A home names a safeguarding lead who is not a manager |
 | CP10 | Made-up residents only until the safety work (phase 9) is done | — |
 
 ## Not in the first release
 
-Medicines, staff rota, payroll, HR, training records, fluid and food charts, alerts, incident forms, NHS connections, family access and offline recording. Incidents and charts come next, because `care_entries` and Paul's service levels already leave room for them.
+Medicines, staff rota, payroll, HR, training records, fluid and food charts, alerts, NHS connections, family access and offline recording. Charts come next, because `care_entries` already leaves room for them.
 
 ## Open questions
 

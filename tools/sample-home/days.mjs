@@ -2,14 +2,14 @@
 // 29 days of care, 14 November to 12 December 2026, as events for the timeline. Each event is one call to the care module,
 // by a member of staff who was on shift, at the minute they wrote it down.
 //
-// records.mjs also makes drinks, meals, turns, medicines and incidents. Paul has no charts or incident forms yet, so what
-// staff would still write in words goes into the daily note, and the rest is left out.
+// records.mjs also makes drinks, meals, turns and medicines. Paul has no charts yet, so what staff would still write in
+// words goes into the daily note, and the rest is left out. Incidents are in incidents.mjs.
 
 import { atLocal } from './lib.mjs';
 import { areaOf, planBody } from './home.mjs';
+import { incidentEvents } from './incidents.mjs';
 
 const hm = (iso) => ({ date: iso.slice(0, 10), time: iso.slice(11, 16) });
-const NOTE_KINDS = { fall: 'Fall', skin: 'Skin damage', behaviour: 'Distress', medication: 'Medicine error', safeguarding: 'Safeguarding concern' };
 
 export function dayEvents({ sim, residents, staff }) {
   const events = [];
@@ -24,7 +24,6 @@ export function dayEvents({ sim, residents, staff }) {
     const r = byId.get(e.resident); const ms = sim.meta.get(e.id).recMs; const who = e.author.sub; const d = e.data;
     const kind = e.schema.split('@')[0];
     if (kind === 'daily-note') at(ms, who, (C, u, x) => C.addNote(u, x.res(r), { text: d.text, ...hm(e.occurred_at) }));
-    else if (kind === 'incident') at(ms, who, (C, u, x) => C.addNote(u, x.res(r), { text: `${NOTE_KINDS[d.type] ?? 'Incident'}, ${d.location}. ${d.description} ${d.injury}. ${d.actions.join('. ')}. Incident form filled in on paper.`, ...hm(e.occurred_at) }));
     else if (kind === 'weight' && ['S3_WEIGHT_LOSS', 'S11_CORRECTION'].includes(r.scenario)) {
       const text = `Weighed today: ${d.kg.toFixed(1)} kg (${d.method}).`;
       if (e.corrects) at(ms, who, (C, u) => C.correctNote(u, noteOf.get(e.corrects), { text, reason: e.correction_reason }));
@@ -50,6 +49,8 @@ export function dayEvents({ sim, residents, staff }) {
       if (d.dols) at(ms, who, (C, u, x) => C.recordDols(u, x.res(r), { step: 'applied', note: 'Renewal applied for. The last authorisation ran out on 30 November.', ...t }));
     }
   }
+
+  events.push(...incidentEvents({ sim, residents, staff }));
 
   // Calls and visits, kept apart from the notes because the words are about family as well as the resident.
   const talk = (key, day, h, m, who, contact, f) => { const r = story(key); at(atLocal(day, h, m), who, (C, u, x) => C.logContact(u, x.res(r), { ...f, contact_id: contact === 'gp' ? x.gp(r) : r.contacts[0]?.contact })); };

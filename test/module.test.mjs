@@ -17,12 +17,12 @@ test('Paul starts with the care module and knows its kinds of information', () =
 
 test('each role sees only what the design allows', () => {
   const may = (role, how) => Object.keys(INFORMATION).filter((k) => h.U(role)[how](k)).join(' ');
-  assert.equal(may('carer', 'maySee'), 'residents notes care consents');
+  assert.equal(may('carer', 'maySee'), 'residents notes care consents incidents');
   assert.equal(may('carer', 'mayChange'), 'notes');
-  assert.equal(may('nurse', 'maySee'), 'residents notes care admissions consents');
-  assert.equal(may('nurse', 'mayChange'), 'residents notes care consents');
-  assert.equal(may('senior', 'maySee'), 'residents notes care consents');
-  assert.equal(may('manager', 'mayChange'), 'residents notes admissions consents agreements reports');
+  assert.equal(may('nurse', 'maySee'), 'residents notes care admissions consents incidents');
+  assert.equal(may('nurse', 'mayChange'), 'residents notes care consents incidents');
+  assert.equal(may('senior', 'maySee'), 'residents notes care consents incidents');
+  assert.equal(may('manager', 'mayChange'), 'residents notes admissions consents incidents complaints safeguarding agreements reports');
   assert.equal(may('admin', 'maySee'), 'residents admissions consents agreements');
   assert.equal(may('finance', 'maySee'), 'residents agreements');
   assert.equal(may('finance', 'mayChange'), 'agreements');

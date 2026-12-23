@@ -20,7 +20,8 @@ England has a **Minimum Operational Data Standard (MODS)** for digital social ca
 | Instructions, activities, actions | Not built | Comes with charts and care tasks |
 | Observations: daily living, wishes, preferences | `care_entries` | Daily notes only. No coded observations |
 | Allergies | `residents.allergies` | Text, not coded (no SNOMED CT) |
-| Alerts, incidents, safeguarding concerns | Not built | Planned with incident forms |
+| Incidents, safeguarding concerns | `incidents`, `incident_entries`, `care_notices` | Kinds and harm are the home's own words, not coded. Not checked against the standard's lists |
+| Alerts | Not built | Planned with charts |
 | Admission and discharge | `work_items`, `stays` | No coded reason for discharge |
 | Occupancy | `v_care_rooms` | None at this level |
 | Reviews | `checks`, `obligations` | None at this level |
@@ -32,5 +33,5 @@ England has a **Minimum Operational Data Standard (MODS)** for digital social ca
 ## What to do about it
 
 1. **Before a pilot:** language and communication needs (the Accessible Information Standard also asks for these), CQC location number, contingency plan, and a log of who looked at a record.
-2. **With charts and incidents:** alerts, incidents, safeguarding concerns, instructions and actions.
+2. **With charts:** alerts, instructions and actions. Check the kinds of incident against the standard.
 3. **Before sharing data with the NHS:** codes for allergies, conditions, practices and councils.

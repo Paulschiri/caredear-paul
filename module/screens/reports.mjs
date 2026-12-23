@@ -51,9 +51,9 @@ ${waiting && r.requested_by === u.id ? form(ctx, `${here}/withdraw`, here, () =>
 ${p ? html`<form method="get" action="${here}" class="inline no-print"><label>From <input type="date" name="from" value="${p.from}" required></label><label>To <input type="date" name="to" value="${p.to}" required></label><button>Show</button></form>` : ''}
 ${r.problem ? html`<p class="problem">${r.problem}</p>` : ''}
 <section>${table(['', 'Number'], r.facts, '', { keep: true })}</section>
-${r.tables.map((t) => html`<section><h2>${t.title}</h2>${table(t.cols, t.rows.map((x) => x.cells.map((c, i) => (i === 0 && x.resident_id ? link(`/care/residents/${x.resident_id}`, c) : cell(c)))), 'None.', { keep: true })}${t.rows.length ? html`<p class="no-print">${link(file(t.key), 'Download for Excel')}</p>` : ''}</section>`)}
+${r.tables.map((t) => html`<section><h2>${t.title}</h2>${table(t.cols, t.rows.map((x) => x.cells.map((c, i) => (i === 0 && (x.href || x.resident_id) ? link(x.href ?? `/care/residents/${x.resident_id}`, c) : cell(c)))), 'None.', { keep: true })}${t.rows.length ? html`<p class="no-print">${link(file(t.key), 'Download for Excel')}</p>` : ''}</section>`)}
 ${r.notes.map((n) => html`<p class="muted">${n}</p>`)}
-<p class="muted">Made ${f.when(r.made_at)} by ${u.name}, from the record up to change ${r.entry}. Fixed rules, no AI. To print it, use your browser's Print.${r.tables.some((t) => t.rows.some((x) => x.resident_id)) ? ' It names residents: keep it safe, and shred it when you are done.' : ''}</p>` });
+<p class="muted">Made ${f.when(r.made_at)} by ${u.name}, from the record up to change ${r.entry}. Fixed rules, no AI. To print it, use your browser's Print.${r.tables.some((t) => t.rows.some((x) => x.resident_id || x.href)) ? ' It names residents: keep it safe, and shred it when you are done.' : ''}</p>` });
     };
   }
   const file = (key) => (ctx) => {
