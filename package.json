@@ -11,6 +11,7 @@
     "engine": "node tools/paul.mjs --copy",
     "verify": "node --no-warnings engine/tools/verify.mjs",
     "schema": "node --no-warnings tools/schema.mjs",
+    "pretest": "node --no-warnings test/prepare.mjs",
     "test": "node --no-warnings --test test/*.test.mjs",
     "check": "npm run paul && node --no-warnings tools/schema.mjs --check && npm test",
     "home": "node --no-warnings tools/home.mjs",
