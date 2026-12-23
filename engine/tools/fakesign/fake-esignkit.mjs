@@ -8,7 +8,7 @@ import { createServer } from 'node:http';
 
 const sha = (b) => createHash('sha256').update(b).digest('hex');
 
-export async function startFakeEsignkit({ port = 0, key = 'esk_fake_token', clock = () => Date.now(), host = '127.0.0.1', others = 0 } = {}) {
+export async function startFakeEsignkit({ port = 0, key = 'esk_fake_token', clock = () => Date.now(), host = '127.0.0.1', others = 0, scopes = ['read', 'draft', 'request'], name = 'A made-up account' } = {}) {
   const docs = []; const events = []; const calls = []; let failNext = 0; let tick = 0;
   const now = () => new Date(clock() + tick++).toISOString();
   const event = (type, d, detail = {}) => events.push({ id: `${d.id}-${events.length}`, documentId: d.id, title: d.title, type, signer: null, stage: null, detail, at: now() });
@@ -30,6 +30,7 @@ export async function startFakeEsignkit({ port = 0, key = 'esk_fake_token', cloc
     const body = chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : {}; calls.push(`${req.method} ${path}`);
     if (req.headers.authorization !== `Bearer ${key}`) return no(res, 401, 'That token is not valid.');
     if (failNext > 0) { failNext--; return no(res, 503, 'Busy'); }
+    if (path === '/me') return json(res, 200, { workspace: { id: 'ws_fake', name }, token: { id: 'tok_fake', name: 'Paul', scopes } });
     if (path === '/drafts' && req.method === 'POST') {
       const idem = req.headers['idempotency-key']; let d = idem && docs.find((x) => x.idem === idem);
       if (!d) {

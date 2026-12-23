@@ -118,7 +118,8 @@ node --no-warnings engine/server/main.mjs D:\Paul\elm-lodge\server --port 8080
 5. The registered manager signs in first. Until they have, managers see a warning on the first page.
 6. Everyone else signs in once, on the device they will use. **Each email must match `people.csv`,** and the provider must confirm that it has been verified. Google Workspace does. **Microsoft 365 has not been tried, and may not confirm it.** Test this early.
 7. Sign in as one person of each role, and check that they see what they should and nothing more.
-8. Set Paul to start with the computer: a Windows service or scheduled task, or a systemd unit on Linux.
+8. To sign agreements by email, [connect eSignKit](SETUP.md#sign-online-with-esignkit). Until then the home signs on paper.
+9. Set Paul to start with the computer: a Windows service or scheduled task, or a systemd unit on Linux.
 
 When someone joins or changes unit, change `people.csv`, stop Paul, and run this. Add `--check` first to see what it would do.
 

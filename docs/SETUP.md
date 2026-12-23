@@ -87,19 +87,26 @@ Restart Paul. It stops writing `exports/care/`, including the handover sheets, a
 
 ## Sign online with eSignKit
 
-Signing on paper always works. To send agreements by email instead, connect [eSignKit](https://esignkit.co.uk), which is run by the people who make Caredear Paul:
+Signing on paper always works and needs nothing. To send agreements by email instead, use [eSignKit](https://esignkit.co.uk). It is run by the people who make Caredear Paul, and it is a paid service. A new home is already set to use it, and stays on paper until it has a key.
 
-1. The owner of the eSignKit account opens **Account settings → Developer access** and makes a token with the permissions read, draft and request, and a daily limit of 1,000.
-2. Put the token in the environment variable `PAUL_ESIGN_API_KEY` on Paul's computer. Never put it in a file in the shared folder.
-3. In `config.yaml`:
+1. **Open an account.** Homes on the Caredear plan already have eSignKit in it. Otherwise ask support@caredear.co.uk.
+2. **Make a key.** The account's owner signs in at [esignkit.co.uk/account](https://esignkit.co.uk/account/), finds **Developer access**, and makes a token with the permissions read, draft and request, and a daily limit of 1,000. It is shown once.
+3. **Give it to Paul.** Put it in the environment variable `PAUL_ESIGN_API_KEY` for the account that Paul runs under. Never put it in a file in the shared folder, or in an email.
+4. **Check it.** This sends nothing. It says whose account it is, or what is wrong:
 
-```yaml
-plugins: { esign: { adapter: esignkit } }
+```sh
+npm run signing-check D:\Paul\elm-lodge
 ```
 
-Restart Paul. **Nothing is emailed until the eSignKit account's owner approves it there.** Paul looks for answers every 15 minutes, checks that the signed PDF matches its fingerprint, and files it with the evidence.
+5. Restart Paul. An agreement's page now has **Send to the signing service**.
+
+**Nothing is emailed until the eSignKit account's owner approves it there.** Paul looks for answers every 15 minutes, checks that the signed PDF matches its fingerprint, and files it with the evidence.
 
 The agreement and the signer's name and email go to eSignKit, so the home needs a contract with it that covers personal data. Do not send a real person's agreement from this test version.
+
+- **To sign on paper only,** take the `plugins` line out of `server/config.yaml`.
+- **A home made before this** needs the line added: `plugins: { esign: { adapter: esignkit } }`
+- **To use another signing service,** someone has to write an adapter for it in `engine/server/plugins/esign.mjs`. That file is part of the engine, so open an issue first.
 
 ## AI is off until two people want it
 

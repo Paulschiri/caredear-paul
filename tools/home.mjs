@@ -20,7 +20,7 @@ const flow = (v) => (Array.isArray(v) ? `[${v.join(', ')}]` : String(v));
 export const rolesYaml = () => ['roles:', ...Object.entries(ROLES).map(([r, caps]) => `  ${r}: { ${Object.entries(caps).map(([k, v]) => `${k}: ${flow(v)}`).join(', ')} }`)].join('\n');
 const quoted = (v) => JSON.stringify(String(v ?? ''));
 
-function configFor(plan, dir) {
+function configFor(plan, dir, practice) {
   const m = relative(dir, join(ROOT, 'module')).replaceAll('\\', '/');
   const signOff = [].concat(plan.sign_off ?? []);
   return `# ${plan.home?.name ?? 'A care home'}. Made by tools/home.mjs. Restart Paul after a change here.
@@ -36,6 +36,9 @@ care:
   # The team that sees every resident, and who besides the nurses may approve care plans (a manager who is a nurse, say).
   clinical_team: Nurses
   sign_off: [${signOff.map(quoted).join(', ')}]
+
+${practice ? '# A practice home signs on paper only, so nothing made up can be sent to anyone.' : `# Agreements are signed on paper until there is a key, then by email with eSignKit (docs/SETUP.md, Sign online).
+plugins: { esign: { adapter: esignkit } }`}
 
 # AI is off. Turning it on lets the registered manager use it, and name other people one at a time (docs/SETUP.md).
 # ai: { enabled: true }
@@ -60,7 +63,7 @@ export async function run(command, lists, home, { check = false, practice = fals
     if (isNew) {
       const plan = loadConfig(join(lists, 'home.yaml')); const rooms = read('rooms'); const people = read('people');
       mkdirSync(dir, { recursive: true }); mkdirSync(join(dir, '..', 'workspace'), { recursive: true });
-      writeFileSync(join(dir, 'config.yaml'), configFor(plan, dir));
+      writeFileSync(join(dir, 'config.yaml'), configFor(plan, dir, practice));
       try { return await withHome(openApp, dir, clock, (care, writer) => care.setup(writer).newHome(plan, rooms, people, { practice })); } catch (e) {
         // Leaves nothing half made: only what was made here a moment ago.
         for (const f of ['config.yaml', 'crm.db', 'crm.db-wal', 'crm.db-shm']) rmSync(join(dir, f), { force: true });

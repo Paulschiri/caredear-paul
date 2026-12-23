@@ -10,7 +10,7 @@
 // Paul records what the service said. It makes no claim about the legal standing of the signature.
 //
 // Adapters speak to a service. An adapter has four calls: request(document, key), cancel(id, key, reason),
-// events(cursor, waiting) and documents(id). The API key is in PAUL_ESIGN_API_KEY.
+// events(cursor, waiting) and documents(id). It may have a fifth, account(), which says whose key it is and changes nothing. The API key is in PAUL_ESIGN_API_KEY.
 //   esignkit  eSignKit's signing API. Nothing is emailed until the owner of the eSignKit account approves it there.
 //             Its token needs the permissions read, draft and request.
 //   fakesign  tools/fakesign, for tests and demonstrations.
@@ -44,6 +44,10 @@ export const ADAPTERS = {
     return {
       note: 'It is sent once the owner of the eSignKit account approves it there.',
       max: 10_000_000, every: 900_000, // the token has a daily limit on calls
+      async account() {
+        const me = await call('GET', '/me'); const has = me.token?.scopes ?? [];
+        return { name: me.workspace?.name || 'an account with no name', missing: ['read', 'draft', 'request'].filter((s) => !has.includes(s)) };
+      },
       request: (d, idem) => tried(async () => {
         const id = (await call('POST', '/drafts', { fileName: d.fileName, fileBase64: d.bytes.toString('base64'), title: d.title }, idem)).deckId;
         let now = await call('GET', doc(id));
@@ -127,6 +131,18 @@ export function esignSetup(config, env = process.env) {
     : cfg.base_url && !/^(https:\/\/|http:\/\/(127\.0\.0\.1|localhost)[:/])/.test(cfg.base_url) ? 'The address of the signing service must start with https://.'
     : !env.PAUL_ESIGN_API_KEY ? 'The signing service key is not in PAUL_ESIGN_API_KEY.' : null;
   return { ready: !why, why, cfg, note: why ? null : ADAPTERS[cfg.adapter](cfg, '').note ?? null };
+}
+
+// Asks the service whose key this is. Nothing is sent, and no document leaves the computer.
+export async function checkSigning(config, env = process.env) {
+  const { ready, why, cfg } = esignSetup(config, env);
+  if (!ready) return { ok: false, says: why };
+  const service = ADAPTERS[cfg.adapter](cfg, env.PAUL_ESIGN_API_KEY);
+  if (!service.account) return { ok: false, says: `The ${cfg.adapter} adapter cannot be checked this way.` };
+  try {
+    const { name, missing } = await service.account();
+    return missing.length ? { ok: false, says: `The key works, but it may not ${missing.join(' or ')}. Make a new one with the permissions read, draft and request.` } : { ok: true, says: `Connected to ${name}. ${service.note ?? ''}`.trim() };
+  } catch (e) { return { ok: false, says: e.message }; }
 }
 
 export function createEsignPlugin({ db, config, domain, clock, env = process.env }) {

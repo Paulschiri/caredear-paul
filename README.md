@@ -25,6 +25,7 @@ The first start builds **Paul's Home**, a made-up home with 47 residents and a m
 | | |
 | --- | --- |
 | **Admissions** | From the first call to moving in: assessment, the nurse's decision, papers, agreement, signing, room |
+| **Signing** | On paper, or by email with [eSignKit](docs/SETUP.md#sign-online-with-esignkit), a paid service from the same maker |
 | **Daily notes** | Written on a phone. A mistake is corrected with a reason, and both versions stay |
 | **Care plans** | One for each area of care, with versions, sign-off and assessments |
 | **Monthly reviews** | The month's notes beside the plan, and a reminder when the next one is due |

@@ -1,6 +1,6 @@
 {
  "version": "0.17",
- "commit": "d473e8bfe0192f29cc2ec3c40e65368c48c1c4cc",
+ "commit": "54cf16cd2d04143b9314b2a2756294afef4c72e2",
  "files": {
   "core/audit.mjs": "fb10b91ec613baed5a8c03e681a8622d545f671654bf6d2d2be2cc608d08c047",
   "core/db.mjs": "f42e7ccf177fe101f4dcbe288136876644c7ca3d9f15000a8628ce27896c8dcd",
@@ -32,11 +32,11 @@
   "server/main.mjs": "1eca1c1a9480432384e35eea20d464b35a76501dfb5020d5b17c86ad40160844",
   "server/oidc.mjs": "a117424ae31684c5548be568e9d5b881bf98a787a479990b2d2514c17697888c",
   "server/plugins/email.mjs": "bd8448f3a39a6c4f9b453aaa4543d1ce73f0e5c3387e01d5ab612d6d19c2ab43",
-  "server/plugins/esign.mjs": "6d648179b6170292d1877e36a12a6b5ff87f8e7afd09f2f1cb5dfeff5100b2b8",
+  "server/plugins/esign.mjs": "8c0d7a5a2557ff506ccd541f4de77a462aeb0cb95164f7a8f8c468e24edb2cc5",
   "server/screens.mjs": "62ef92a943a8308307821872974359a2cd46730c589138e568db9b603e2d99f3",
   "server/static/app.css": "c59864fa874a7b70f0c04259dd4827b7e74df66195975e0de385bd20f4479fee",
   "server/test/helpers.mjs": "bfde1dbe9ed65e2814383378c53b35d96ad45af7cc461ff7e2fc534d4ee6d31c",
-  "tools/fakesign/fake-esignkit.mjs": "87eb61322de2ef950fb779c4034af6377193fce8b6043547da7de6d3322681fd",
+  "tools/fakesign/fake-esignkit.mjs": "eb0b66221e04d48d18160b6872044826efdb1343b94bf30278d0e4e8c179cb52",
   "tools/fakesign/fakesign.mjs": "185db2b6d6c5087fed5a7b2a49943c105339b79453dc4b2e76b8a6f2eeeacd05",
   "tools/lib/time.mjs": "3473c3db35deca19287ea134c4c7764efb69880b7086421bacf2650976b58a61",
   "tools/pack/build-pack.mjs": "ab1870487b7259c875881018024e17af60ac389695b447e2bf56799352936036",

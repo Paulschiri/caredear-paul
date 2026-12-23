@@ -2,10 +2,11 @@
 // Hyacinth's agreement signed through a signing service, from the screens. The service is Paul's stand-in: nothing leaves this computer.
 
 import assert from 'node:assert/strict';
-import { writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { fromPaul } from '../tools/paul.mjs';
+import { fromPaul, ROOT } from '../tools/paul.mjs';
 import { signIn } from './browse.mjs';
 import { sampleHome } from './sample-copy.mjs';
 
@@ -50,4 +51,19 @@ test('with eSignKit, the page says who still has to approve it', async () => {
     const done = await b.fill(page, `${page}/service`, { file_id: g.one("SELECT id FROM files WHERE rel_path LIKE '%to-sign.pdf'").id, signer_person_id: g.one("SELECT id FROM people WHERE full_name = 'Marcia Campbell-Reid'").id });
     assert.ok(!done.problem, done.problem); assert.match((await b.open(page)).words, /once the owner of the eSignKit account approves it there/);
   } finally { if (key) process.env.PAUL_ESIGN_API_KEY = key; await g.close(); await k.close(); }
+});
+test('a new home is ready for eSignKit, a practice one never is, and the check says what is wrong', async () => {
+  const { run } = await import('../tools/home.mjs'); const { loadConfig } = await fromPaul('server/config.mjs');
+  const { startFakeEsignkit } = await fromPaul('tools/fakesign/fake-esignkit.mjs'); const { checkSigning } = await fromPaul('server/plugins/esign.mjs');
+  const at = mkdtempSync(join(tmpdir(), 'caredear-sign-')); const lists = join(ROOT, 'tools', 'new-home'); const full = await startFakeEsignkit({ name: 'Elm Lodge' }); const partial = await startFakeEsignkit({ scopes: ['read'] });
+  try {
+    await run('new', lists, join(at, 'real')); await run('new', lists, join(at, 'practice'), { practice: true });
+    const real = loadConfig(join(at, 'real', 'server', 'config.yaml')); assert.equal(real.plugins.esign.adapter, 'esignkit');
+    assert.equal(loadConfig(join(at, 'practice', 'server', 'config.yaml')).plugins, undefined);
+    assert.match((await checkSigning(real, {})).says, /key is not in PAUL_ESIGN_API_KEY/);
+    const to = (k) => ({ plugins: { esign: { adapter: 'esignkit', base_url: k.base } } });
+    const good = await checkSigning(to(full), { PAUL_ESIGN_API_KEY: full.key }); assert.ok(good.ok); assert.match(good.says, /Connected to Elm Lodge/); assert.deepEqual(full.calls, ['GET /me'], 'nothing else is asked or sent');
+    const wrong = await checkSigning(to(full), { PAUL_ESIGN_API_KEY: 'esk_wrong' }); assert.ok(!wrong.ok); assert.ok(!wrong.says.includes('esk_wrong'));
+    assert.match((await checkSigning(to(partial), { PAUL_ESIGN_API_KEY: partial.key })).says, /may not draft or request/);
+  } finally { await full.close(); await partial.close(); rmSync(at, { recursive: true, force: true, maxRetries: 5 }); }
 });
